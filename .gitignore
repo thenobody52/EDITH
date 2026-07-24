@@ -1,18 +1,62 @@
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+
+# Files for the ART/DALVIK
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+/bin/
+/gen/
+/out/
+/build/
+/app/build/
+/.gradle/
+/.kotlin/
+
+# Android Studio & IntelliJ IDEA
 *.iml
-.gradle
-.kotlin
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+.idea/
+!.idea/copyright/
+!.idea/icon.png
+!.idea/codeStyles/
 local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Keystore & Secrets
+*.jks
+*.keystore
+!debug.keystore
+debug.keystore.base64
 .env
-debug.keystore
+.env.local
+.env.production
+google-services.json
+
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# Node / Web / Tooling artifacts
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Crashlytics & Analytics build artifacts
+com_crashlytics_export_strings.xml
+crashlytics.properties
+crashlytics-build.properties

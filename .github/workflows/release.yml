@@ -1,0 +1,109 @@
+# ==============================================================================
+# EDITH AI OS - Release & Signed Artifact Generation Pipeline
+# ==============================================================================
+# This workflow prepares production release builds (Signed APK and Android App Bundle AAB).
+# Triggers automatically when a version tag (e.g. v1.0.0) is pushed, or manually
+# via workflow_dispatch.
+#
+# GitHub Secrets Required for Production Signing:
+# - ENCODED_KEYSTORE : Base64 encoded string of your release keystore (.jks file)
+# - STORE_PASSWORD   : Key store password
+# - KEY_ALIAS        : Alias name for the upload key
+# - KEY_PASSWORD     : Key password
+# - GEMINI_API_KEY   : Production Gemini API Key
+# ==============================================================================
+
+name: Release Pipeline & Signed Artifacts
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Release Version Name (e.g., 1.0.0)'
+        required: true
+        default: '1.0.0'
+
+jobs:
+  build-signed-release:
+    name: Build Signed Release APK & AAB
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout codebase
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      # Step 2: Set up JDK 17
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # Step 3: Setup Gradle & Caching
+      - name: Setup Gradle & Cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 'current'
+
+      # Step 4: Make gradlew executable
+      - name: Grant Execute Permissions
+        run: chmod +x gradlew
+
+      # Step 5: Configure Production API Keys
+      - name: Prepare Production .env File
+        run: |
+          echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY || 'production_key_placeholder' }}" > .env
+
+      # Step 6: Decode Release Keystore from GitHub Secrets if present
+      - name: Decode Release Keystore
+        env:
+          ENCODED_KEYSTORE: ${{ secrets.ENCODED_KEYSTORE }}
+        run: |
+          if [ -n "$ENCODED_KEYSTORE" ]; then
+            echo "$ENCODED_KEYSTORE" | base64 --decode > my-upload-key.jks
+            echo "Keystore file successfully decoded."
+          else
+            echo "No ENCODED_KEYSTORE secret found; release build will use fallback configuration."
+          fi
+
+      # Step 7: Build Production Release APK and App Bundle (AAB)
+      - name: Build Release APK & AAB
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'upload' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease bundleRelease || gradle assembleRelease bundleRelease
+
+      # Step 8: Upload Signed Release APK Artifact
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: edith-ai-os-release-apk
+          path: app/build/outputs/apk/release/
+          retention-days: 30
+
+      # Step 9: Upload Signed Android App Bundle (AAB) Artifact
+      - name: Upload Release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: edith-ai-os-release-aab
+          path: app/build/outputs/bundle/release/
+          retention-days: 30
+
+      # Step 10: Create GitHub Release Draft (When triggered via Tag)
+      - name: Create GitHub Draft Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

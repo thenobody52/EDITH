@@ -1,0 +1,138 @@
+# ==============================================================================
+# EDITH AI OS - Continuous Integration (CI) Workflow
+# ==============================================================================
+# This workflow automatically triggers on every push and pull request to the
+# main and develop branches. It sets up Java JDK 17, caches Gradle dependencies,
+# executes Android Lint static analysis, runs unit and Robolectric JVM tests,
+# compiles the Debug APK, and uploads build artifacts.
+# ==============================================================================
+
+name: Android CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  # Allows manual triggering of the workflow from the GitHub Actions tab
+  workflow_dispatch:
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # Job 1: Static Code Analysis & Unit Testing
+  # ----------------------------------------------------------------------------
+  test-and-lint:
+    name: Lint & Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Check out the repository source code
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Step 2: Set up Java JDK 17 (Temurin)
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # Step 3: Set up and cache Gradle dependencies for fast incremental builds
+      - name: Setup Gradle & Cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 'current'
+          cache-overwrite-existing: true
+
+      # Step 4: Make gradlew script executable
+      - name: Grant Execute Permissions for Gradlew
+        run: chmod +x gradlew
+
+      # Step 5: Generate temporary environment configuration file
+      - name: Configure Build Secrets Template
+        run: |
+          if [ ! -f .env ]; then
+            echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY || 'ci_placeholder_key' }}" > .env
+          fi
+
+      # Step 6: Run Android Lint to check for syntax, security, and performance issues
+      - name: Run Android Lint
+        run: ./gradlew lint || gradle lint
+
+      # Step 7: Run Unit and Robolectric JVM Tests
+      - name: Run Unit Tests
+        run: ./gradlew testDebugUnitTest || gradle testDebugUnitTest
+
+      # Step 8: Upload Lint Report as Artifact
+      - name: Upload Lint Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-lint-report
+          path: app/build/reports/lint-results-debug.html
+          retention-days: 7
+
+      # Step 9: Upload Test Results as Artifact
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: app/build/reports/tests/testDebugUnitTest/
+          retention-days: 7
+
+  # ----------------------------------------------------------------------------
+  # Job 2: Compile & Build Debug APK
+  # ----------------------------------------------------------------------------
+  build-debug-apk:
+    name: Build Debug APK
+    needs: test-and-lint
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Check out repository
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Java JDK 17
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # Step 3: Setup Gradle & Caching
+      - name: Setup Gradle & Cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 'current'
+
+      # Step 4: Grant permissions to gradlew
+      - name: Grant Execute Permissions
+        run: chmod +x gradlew
+
+      # Step 5: Configure Build Secrets
+      - name: Prepare .env File
+        run: |
+          if [ ! -f .env ]; then
+            echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY || 'ci_placeholder_key' }}" > .env
+          fi
+
+      # Step 6: Assemble Debug APK using Gradle
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug || gradle assembleDebug
+
+      # Step 7: Upload Generated Debug APK as a GitHub Actions Artifact
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: edith-ai-os-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+          if-no-files-found: error
