@@ -1,0 +1,151 @@
+package com.example
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.model.AiModel
+import com.example.data.viewmodel.MainViewModel
+import com.example.ui.components.EdithBottomNavigation
+import com.example.ui.components.EdithHeader
+import com.example.ui.components.EdithNavigationScreen
+import com.example.ui.screens.*
+import com.example.ui.theme.CyberObsidian
+import com.example.ui.theme.MyApplicationTheme
+
+class MainActivity : ComponentActivity() {
+
+    private val viewModel: MainViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        setContent {
+            MyApplicationTheme {
+                EdithAppContent(viewModel = viewModel)
+            }
+        }
+    }
+}
+
+@Composable
+fun EdithAppContent(viewModel: MainViewModel) {
+    var currentScreen by remember { mutableStateOf(EdithNavigationScreen.HOME) }
+    var isVaultViewActive by remember { mutableStateOf(false) }
+
+    val models by viewModel.models.collectAsStateWithLifecycle()
+    val capabilities by viewModel.capabilities.collectAsStateWithLifecycle()
+    val skills by viewModel.skills.collectAsStateWithLifecycle()
+    val goalPlans by viewModel.goalPlans.collectAsStateWithLifecycle()
+    val memoryNodes by viewModel.memoryNodes.collectAsStateWithLifecycle()
+    val executionLogs by viewModel.executionLogs.collectAsStateWithLifecycle()
+    val permissionRules by viewModel.permissionRules.collectAsStateWithLifecycle()
+
+    val selectedModel by viewModel.selectedModel.collectAsStateWithLifecycle()
+    val chatMessages by viewModel.chatMessages.collectAsStateWithLifecycle()
+    val currentPlan by viewModel.currentGoalPlan.collectAsStateWithLifecycle()
+    val isExecutingPlan by viewModel.isExecutingPlan.collectAsStateWithLifecycle()
+    val systemMetrics by viewModel.systemMetrics.collectAsStateWithLifecycle()
+
+    Scaffold(
+        topBar = {
+            EdithHeader(
+                selectedModel = selectedModel,
+                systemMetrics = systemMetrics,
+                onModelSelectorClick = { currentScreen = EdithNavigationScreen.MODELS },
+                onVaultClick = { isVaultViewActive = !isVaultViewActive }
+            )
+        },
+        bottomBar = {
+            EdithBottomNavigation(
+                currentScreen = currentScreen,
+                onScreenSelect = { screen ->
+                    currentScreen = screen
+                    isVaultViewActive = false
+                }
+            )
+        },
+        containerColor = CyberObsidian,
+        contentWindowInsets = WindowInsets.systemBars
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .background(CyberObsidian)
+        ) {
+            if (isVaultViewActive) {
+                PermissionVaultScreen(
+                    permissionRules = permissionRules,
+                    onToggleApprovalPolicy = { capId, req ->
+                        viewModel.updatePermissionPolicy(capId, req)
+                    }
+                )
+            } else {
+                when (currentScreen) {
+                    EdithNavigationScreen.HOME -> HomeScreen(
+                        systemMetrics = systemMetrics,
+                        activePlan = currentPlan,
+                        latestLogs = executionLogs,
+                        onNavigateToChat = { currentScreen = EdithNavigationScreen.CHAT },
+                        onNavigateToPlanner = { currentScreen = EdithNavigationScreen.PLANNER },
+                        onNavigateToSkills = { currentScreen = EdithNavigationScreen.SKILLS },
+                        onNavigateToRepo = { currentScreen = EdithNavigationScreen.REPOSITORY }
+                    )
+                    EdithNavigationScreen.CHAT -> ChatScreen(
+                        messages = chatMessages,
+                        selectedModel = selectedModel,
+                        onSendMessage = { text -> viewModel.sendChatMessage(text) }
+                    )
+                    EdithNavigationScreen.PLANNER -> PlannerScreen(
+                        currentPlan = currentPlan,
+                        isExecuting = isExecutingPlan,
+                        onCreatePlan = { title, desc -> viewModel.createGoalPlan(title, desc) },
+                        onExecutePlan = { plan -> viewModel.executeGoalPlan(plan) }
+                    )
+                    EdithNavigationScreen.CAPABILITIES -> CapabilitiesScreen(
+                        capabilities = capabilities,
+                        onToggleCapability = { id, enabled -> viewModel.toggleCapability(id, enabled) },
+                        onCreateCustomCapability = { name, cat, desc, perms ->
+                            viewModel.createCustomCapability(name, cat, desc, perms)
+                        }
+                    )
+                    EdithNavigationScreen.SKILLS -> SkillsScreen(
+                        skills = skills,
+                        onExecuteSkill = { skill ->
+                            viewModel.createGoalPlan("Execute Skill: ${skill.name}", skill.description)
+                            currentScreen = EdithNavigationScreen.PLANNER
+                        }
+                    )
+                    EdithNavigationScreen.MEMORY -> MemoryScreen(
+                        memoryNodes = memoryNodes,
+                        onAddMemoryNode = { title, type, content, tags ->
+                            viewModel.addMemoryNode(title, type, content, tags)
+                        }
+                    )
+                    EdithNavigationScreen.REPOSITORY -> RepositoryScreen(
+                        contextEngine = viewModel.contextEngine
+                    )
+                    EdithNavigationScreen.EXECUTION -> ExecutionScreen(
+                        logs = executionLogs,
+                        onClearLogs = { viewModel.clearExecutionLogs() }
+                    )
+                    EdithNavigationScreen.MODELS -> ModelsScreen(
+                        models = models,
+                        selectedModel = selectedModel,
+                        onSelectModel = { model -> viewModel.selectModel(model) }
+                    )
+                    EdithNavigationScreen.SETTINGS -> SettingsScreen()
+                }
+            }
+        }
+    }
+}

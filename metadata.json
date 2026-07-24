@@ -1,0 +1,6 @@
+{
+  "name": "EDITH AI OS",
+  "description": "Next-generation agentic AI Operating System for Android featuring multi-model routing, modular capability plugins, workflow skill engine, memory knowledge graph, and permission vault.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
