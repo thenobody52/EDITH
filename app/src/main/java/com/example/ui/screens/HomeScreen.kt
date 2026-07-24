@@ -44,23 +44,23 @@ fun HomeScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(CyberObsidian)
+            .background(SlateDarkBackground)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Hero HUD Banner
+        // Hero Banner
         item {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(180.dp)
-                    .border(1.dp, ElectricCyan.copy(alpha = 0.5f), RoundedCornerShape(16.dp)),
+                    .height(170.dp)
+                    .border(1.dp, SlateBorder, RoundedCornerShape(16.dp)),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     Image(
                         painter = painterResource(id = R.drawable.img_edith_hud_1784907888127),
-                        contentDescription = "EDITH AI OS HUD",
+                        contentDescription = "EDITH AI Assistant",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
@@ -71,7 +71,7 @@ fun HomeScreen(
                                 Brush.verticalGradient(
                                     colors = listOf(
                                         Color.Transparent,
-                                        CyberObsidian.copy(alpha = 0.85f)
+                                        SlateDarkBackground.copy(alpha = 0.90f)
                                     )
                                 )
                             )
@@ -82,30 +82,31 @@ fun HomeScreen(
                             .padding(16.dp)
                     ) {
                         Surface(
-                            color = ElectricCyan.copy(alpha = 0.2f),
+                            color = AccentBlue.copy(alpha = 0.2f),
                             shape = RoundedCornerShape(20.dp),
-                            modifier = Modifier.border(1.dp, ElectricCyan, RoundedCornerShape(20.dp))
+                            modifier = Modifier.border(1.dp, AccentBlue.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
                         ) {
                             Text(
-                                text = "SYSTEM VERSION 3.1 • AGENTIC OS CORE",
+                                text = "ENTERPRISE AGENTIC ENGINE v3.1",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = ElectricCyan,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                color = AccentBlue,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 fontSize = 10.sp
                             )
                         }
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "EDITH AI OPERATING SYSTEM",
+                            text = "EDITH AI Assistant",
                             style = MaterialTheme.typography.titleLarge,
-                            color = CyberTextPrimary,
+                            color = TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 20.sp
                         )
                         Text(
-                            text = "Autonomous reasoning, multi-model router, and capability sandbox.",
+                            text = "Autonomous reasoning, multi-model routing, and tool capabilities.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary
+                            color = TextSecondary
                         )
                     }
                 }
@@ -115,10 +116,10 @@ fun HomeScreen(
         // Metrics Grid
         item {
             Text(
-                text = "REALTIME OS TELEMETRY",
-                style = MaterialTheme.typography.labelMedium,
-                color = ElectricCyan,
-                letterSpacing = 1.sp
+                text = "System Telemetry",
+                style = MaterialTheme.typography.titleSmall,
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(
@@ -130,21 +131,21 @@ fun HomeScreen(
                     title = "Tokens Used",
                     value = "${systemMetrics.totalTokensUsed / 1000}k",
                     icon = Icons.Default.DataUsage,
-                    tint = ElectricCyan
+                    tint = AccentBlue
                 )
                 MetricCard(
                     modifier = Modifier.weight(1f),
                     title = "Avg Latency",
                     value = "${systemMetrics.averageLatencyMs}ms",
                     icon = Icons.Default.Speed,
-                    tint = MatrixGreen
+                    tint = StatusSuccess
                 )
                 MetricCard(
                     modifier = Modifier.weight(1f),
                     title = "Est. Cost",
                     value = "$${String.format("%.4f", systemMetrics.totalCostUSD)}",
                     icon = Icons.Default.AttachMoney,
-                    tint = NeonViolet
+                    tint = AccentIndigo
                 )
             }
         }
@@ -152,10 +153,10 @@ fun HomeScreen(
         // Quick Actions Launcher
         item {
             Text(
-                text = "QUICK MODULE LAUNCHER",
-                style = MaterialTheme.typography.labelMedium,
-                color = ElectricCyan,
-                letterSpacing = 1.sp
+                text = "Quick Actions",
+                style = MaterialTheme.typography.titleSmall,
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(
@@ -166,28 +167,28 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f),
                     title = "Agent Chat",
                     icon = Icons.Default.Chat,
-                    accent = ElectricCyan,
+                    accent = AccentBlue,
                     onClick = onNavigateToChat
                 )
                 QuickLauncherButton(
                     modifier = Modifier.weight(1f),
                     title = "Goal Planner",
                     icon = Icons.Default.AccountTree,
-                    accent = NeonViolet,
+                    accent = AccentIndigo,
                     onClick = onNavigateToPlanner
                 )
                 QuickLauncherButton(
                     modifier = Modifier.weight(1f),
                     title = "Skills",
                     icon = Icons.Default.Psychology,
-                    accent = MatrixGreen,
+                    accent = StatusSuccess,
                     onClick = onNavigateToSkills
                 )
                 QuickLauncherButton(
                     modifier = Modifier.weight(1f),
                     title = "Repo Audit",
                     icon = Icons.Default.Folder,
-                    accent = CyberAmber,
+                    accent = StatusWarning,
                     onClick = onNavigateToRepo
                 )
             }
@@ -196,32 +197,40 @@ fun HomeScreen(
         // Active Goal Plan Status
         item {
             EdithHudCard(
-                borderColor = if (activePlan != null) ElectricCyan else CyberBorder
+                borderColor = if (activePlan != null) AccentBlue.copy(alpha = 0.5f) else SlateBorder
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "ACTIVE GOAL PLANNER",
                             style = MaterialTheme.typography.labelSmall,
-                            color = CyberTextSecondary
+                            color = TextMuted,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 10.sp
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = activePlan?.goalTitle ?: "No Active Goal Plan",
                             style = MaterialTheme.typography.titleMedium,
-                            color = CyberTextPrimary,
+                            color = TextPrimary,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                     Button(
                         onClick = onNavigateToPlanner,
-                        colors = ButtonDefaults.buttonColors(containerColor = CyberSurface),
-                        modifier = Modifier.border(1.dp, ElectricCyan, RoundedCornerShape(8.dp))
+                        colors = ButtonDefaults.buttonColors(containerColor = SlateSurface),
+                        modifier = Modifier.border(1.dp, AccentBlue, RoundedCornerShape(8.dp))
                     ) {
-                        Text(if (activePlan != null) "View Plan" else "Create Plan", color = ElectricCyan, fontSize = 12.sp)
+                        Text(
+                            text = if (activePlan != null) "View Plan" else "Create Plan",
+                            color = AccentBlue,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 12.sp
+                        )
                     }
                 }
                 if (activePlan != null) {
@@ -229,7 +238,7 @@ fun HomeScreen(
                     Text(
                         text = "Status: ${activePlan.status} • Est. Tokens: ${activePlan.estimatedTokens} • Est. Cost: $${String.format("%.5f", activePlan.estimatedCostUSD)}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = ElectricCyan
+                        color = AccentBlue
                     )
                 }
             }
@@ -238,10 +247,10 @@ fun HomeScreen(
         // System Logs Stream Preview
         item {
             Text(
-                text = "EXECUTION LOGS PREVIEW",
-                style = MaterialTheme.typography.labelMedium,
-                color = ElectricCyan,
-                letterSpacing = 1.sp
+                text = "Recent Execution Activity",
+                style = MaterialTheme.typography.titleSmall,
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -249,11 +258,11 @@ fun HomeScreen(
         items(latestLogs.take(4)) { log ->
             EdithHudCard(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 8.dp
+                cornerRadius = 10.dp
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -261,10 +270,10 @@ fun HomeScreen(
                             .clip(CircleShape)
                             .background(
                                 when (log.level.name) {
-                                    "ERROR" -> CyberRed
-                                    "RESULT" -> MatrixGreen
-                                    "REASONING" -> ElectricCyan
-                                    else -> NeonViolet
+                                    "ERROR" -> StatusError
+                                    "RESULT" -> StatusSuccess
+                                    "REASONING" -> AccentBlue
+                                    else -> AccentIndigo
                                 }
                             )
                     )
@@ -272,12 +281,13 @@ fun HomeScreen(
                         Text(
                             text = "[${log.level}] ${log.title}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = CyberTextPrimary
+                            color = TextPrimary,
+                            fontWeight = FontWeight.Medium
                         )
                         Text(
                             text = log.message,
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary,
+                            color = TextSecondary,
                             maxLines = 2
                         )
                     }
@@ -297,14 +307,22 @@ fun MetricCard(
 ) {
     EdithHudCard(
         modifier = modifier,
-        borderColor = tint.copy(alpha = 0.3f),
-        cornerRadius = 10.dp
+        borderColor = SlateBorder,
+        cornerRadius = 12.dp
     ) {
         Column(horizontalAlignment = Alignment.Start) {
-            Icon(imageVector = icon, contentDescription = title, tint = tint, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(text = value, style = MaterialTheme.typography.titleMedium, color = CyberTextPrimary, fontWeight = FontWeight.Bold)
-            Text(text = title, style = MaterialTheme.typography.labelSmall, color = CyberTextSecondary, fontSize = 10.sp)
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(tint.copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(imageVector = icon, contentDescription = title, tint = tint, modifier = Modifier.size(18.dp))
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(text = value, style = MaterialTheme.typography.titleMedium, color = TextPrimary, fontWeight = FontWeight.Bold)
+            Text(text = title, style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 11.sp)
         }
     }
 }
@@ -319,18 +337,27 @@ fun QuickLauncherButton(
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .border(1.dp, accent.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .border(1.dp, SlateBorder, RoundedCornerShape(12.dp))
             .clickable { onClick() },
-        color = CyberCard
+        color = SlateCard
     ) {
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(imageVector = icon, contentDescription = title, tint = accent, modifier = Modifier.size(20.dp))
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(text = title, style = MaterialTheme.typography.labelSmall, color = CyberTextPrimary, fontSize = 10.sp)
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(accent.copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(imageVector = icon, contentDescription = title, tint = accent, modifier = Modifier.size(20.dp))
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(text = title, style = MaterialTheme.typography.labelSmall, color = TextPrimary, fontWeight = FontWeight.Medium, fontSize = 11.sp)
         }
     }
 }
+

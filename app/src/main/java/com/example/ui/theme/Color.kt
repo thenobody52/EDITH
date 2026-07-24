@@ -2,18 +2,40 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val CyberObsidian = Color(0xFF080C14)
-val CyberSurface = Color(0xFF101827)
-val CyberCard = Color(0xFF1A2333)
-val CyberBorder = Color(0xFF26354A)
+// Professional Slate Navy Palette
+val SlateDarkBackground = Color(0xFF0F172A) // Slate 900
+val SlateSurface = Color(0xFF162032)       // Elevated dark surface
+val SlateCard = Color(0xFF1E293B)          // Slate 800
+val SlateBorder = Color(0xFF334155)        // Slate 700
+val SlateBorderSubtle = Color(0xFF27354A)  // Subtle divider
 
-val ElectricCyan = Color(0xFF00F0FF)
-val ElectricCyanDark = Color(0xFF00A0B0)
-val NeonViolet = Color(0xFFA020F0)
-val MatrixGreen = Color(0xFF00FF88)
-val CyberAmber = Color(0xFFFFB000)
-val CyberRed = Color(0xFFFF3366)
+// Professional Accent Tokens
+val AccentBlue = Color(0xFF3B82F6)        // Professional Blue
+val AccentBlueDark = Color(0xFF2563EB)    // Deep Blue
+val AccentIndigo = Color(0xFF6366F1)      // Slate Indigo
+val StatusSuccess = Color(0xFF10B981)     // Emerald Green
+val StatusWarning = Color(0xFFF59E0B)     // Professional Amber
+val StatusError = Color(0xFFEF4444)       // Soft Red/Rose
 
-val CyberTextPrimary = Color(0xFFF0F4F8)
-val CyberTextSecondary = Color(0xFF8C9BAE)
-val CyberTextMuted = Color(0xFF52637A)
+// Professional Neutral Typography Colors
+val TextPrimary = Color(0xFFF8FAFC)       // Slate 50
+val TextSecondary = Color(0xFF94A3B8)     // Slate 400
+val TextMuted = Color(0xFF64748B)         // Slate 500
+
+// Aliases for seamless compatibility
+val CyberObsidian = SlateDarkBackground
+val CyberSurface = SlateSurface
+val CyberCard = SlateCard
+val CyberBorder = SlateBorder
+
+val ElectricCyan = AccentBlue
+val ElectricCyanDark = AccentBlueDark
+val NeonViolet = AccentIndigo
+val MatrixGreen = StatusSuccess
+val CyberAmber = StatusWarning
+val CyberRed = StatusError
+
+val CyberTextPrimary = TextPrimary
+val CyberTextSecondary = TextSecondary
+val CyberTextMuted = TextMuted
+

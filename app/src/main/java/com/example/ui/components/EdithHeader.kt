@@ -1,6 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,8 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.AiModel
@@ -31,15 +30,17 @@ fun EdithHeader(
     onVaultClick: () -> Unit
 ) {
     Surface(
-        color = CyberSurface,
-        tonalElevation = 4.dp,
-        modifier = Modifier.fillMaxWidth().border(1.dp, CyberBorder)
+        color = SlateSurface,
+        tonalElevation = 2.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, SlateBorderSubtle)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -50,39 +51,40 @@ fun EdithHeader(
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .clip(CircleShape)
-                        .background(ElectricCyan.copy(alpha = 0.15f))
-                        .border(1.dp, ElectricCyan, CircleShape),
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(AccentBlue.copy(alpha = 0.15f))
+                        .border(1.dp, AccentBlue.copy(alpha = 0.3f), RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Memory,
+                        imageVector = Icons.Default.SmartToy,
                         contentDescription = "EDITH AI Core",
-                        tint = ElectricCyan,
+                        tint = AccentBlue,
                         modifier = Modifier.size(20.dp)
                     )
                 }
 
                 Column {
                     Text(
-                        text = "EDITH AI OS",
+                        text = "EDITH Assistant",
                         style = MaterialTheme.typography.titleMedium,
-                        color = CyberTextPrimary,
-                        fontSize = 16.sp
+                        color = TextPrimary,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
                                 .size(6.dp)
                                 .clip(CircleShape)
-                                .background(MatrixGreen)
+                                .background(StatusSuccess)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "ONLINE • ${systemMetrics.averageLatencyMs}ms",
+                            text = "Active • ${systemMetrics.averageLatencyMs}ms",
                             style = MaterialTheme.typography.labelSmall,
-                            color = MatrixGreen,
-                            fontSize = 10.sp
+                            color = TextSecondary,
+                            fontSize = 11.sp
                         )
                     }
                 }
@@ -92,34 +94,36 @@ fun EdithHeader(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Active Model Selector Pill
+                // Active Model Selector Chip
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .background(CyberCard)
-                        .border(1.dp, ElectricCyan.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
+                        .background(SlateCard)
+                        .border(1.dp, SlateBorder, RoundedCornerShape(20.dp))
                         .clickable { onModelSelectorClick() }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                         .testTag("model_selector_pill"),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
                         contentDescription = "Model",
-                        tint = ElectricCyan,
+                        tint = AccentBlue,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = selectedModel?.name ?: "Select Model",
                         style = MaterialTheme.typography.labelMedium,
-                        color = ElectricCyan,
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Medium,
                         fontSize = 12.sp
                     )
+                    Spacer(modifier = Modifier.width(2.dp))
                     Icon(
                         imageVector = Icons.Default.ArrowDropDown,
                         contentDescription = "Expand",
-                        tint = ElectricCyan,
+                        tint = TextSecondary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -129,13 +133,14 @@ fun EdithHeader(
                     modifier = Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(CyberCard)
+                        .background(SlateCard)
+                        .border(1.dp, SlateBorder, CircleShape)
                         .testTag("vault_button")
                 ) {
                     Icon(
                         imageVector = Icons.Default.Security,
                         contentDescription = "Permission Vault",
-                        tint = NeonViolet,
+                        tint = TextSecondary,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -143,3 +148,4 @@ fun EdithHeader(
         }
     }
 }
+

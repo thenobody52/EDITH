@@ -1,6 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -10,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.*
@@ -45,8 +45,8 @@ fun EdithBottomNavigation(
     )
 
     NavigationBar(
-        containerColor = CyberSurface,
-        tonalElevation = 8.dp,
+        containerColor = SlateSurface,
+        tonalElevation = 4.dp,
         modifier = Modifier
             .navigationBarsPadding()
             .testTag("bottom_nav_bar")
@@ -66,15 +66,17 @@ fun EdithBottomNavigation(
                     Text(
                         text = screen.title,
                         fontSize = 11.sp,
-                        color = if (isSelected) ElectricCyan else CyberTextSecondary
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (isSelected) AccentBlue else TextSecondary
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = ElectricCyan,
-                    unselectedIconColor = CyberTextSecondary,
-                    indicatorColor = CyberCard
+                    selectedIconColor = AccentBlue,
+                    unselectedIconColor = TextSecondary,
+                    indicatorColor = AccentBlue.copy(alpha = 0.15f)
                 )
             )
         }
     }
 }
+

@@ -1,35 +1,34 @@
 package com.example.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
 private val EdithDarkColorScheme = darkColorScheme(
-    primary = ElectricCyan,
-    onPrimary = CyberObsidian,
-    primaryContainer = CyberCard,
-    onPrimaryContainer = ElectricCyan,
-    secondary = NeonViolet,
-    onSecondary = CyberTextPrimary,
-    secondaryContainer = CyberSurface,
-    tertiary = MatrixGreen,
-    onTertiary = CyberObsidian,
-    background = CyberObsidian,
-    onBackground = CyberTextPrimary,
-    surface = CyberSurface,
-    onSurface = CyberTextPrimary,
-    surfaceVariant = CyberCard,
-    onSurfaceVariant = CyberTextSecondary,
-    outline = CyberBorder,
-    error = CyberRed
+    primary = AccentBlue,
+    onPrimary = TextPrimary,
+    primaryContainer = AccentBlueDark.copy(alpha = 0.2f),
+    onPrimaryContainer = AccentBlue,
+    secondary = AccentIndigo,
+    onSecondary = TextPrimary,
+    secondaryContainer = SlateSurface,
+    tertiary = StatusSuccess,
+    onTertiary = SlateDarkBackground,
+    background = SlateDarkBackground,
+    onBackground = TextPrimary,
+    surface = SlateSurface,
+    onSurface = TextPrimary,
+    surfaceVariant = SlateCard,
+    onSurfaceVariant = TextSecondary,
+    outline = SlateBorder,
+    error = StatusError
 )
 
 @Composable
 fun MyApplicationTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false, // Preserve EDITH Futuristic HUD Theme
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
@@ -38,3 +37,4 @@ fun MyApplicationTheme(
         content = content
     )
 }
+

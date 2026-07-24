@@ -10,15 +10,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.ui.theme.CyberBorder
-import com.example.ui.theme.CyberCard
+import com.example.ui.theme.SlateBorder
+import com.example.ui.theme.SlateCard
 
 @Composable
 fun EdithHudCard(
     modifier: Modifier = Modifier,
-    borderColor: Color = CyberBorder,
+    borderColor: Color = SlateBorder,
     glowAccent: Color? = null,
-    cornerRadius: Dp = 12.dp,
+    cornerRadius: Dp = 14.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
@@ -30,9 +30,9 @@ fun EdithHudCard(
             ),
         shape = RoundedCornerShape(cornerRadius),
         colors = CardDefaults.cardColors(
-            containerColor = CyberCard
+            containerColor = SlateCard
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -40,3 +40,4 @@ fun EdithHudCard(
         )
     }
 }
+

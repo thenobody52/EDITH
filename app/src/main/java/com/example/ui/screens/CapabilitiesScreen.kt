@@ -12,7 +12,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,13 +36,13 @@ fun CapabilitiesScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(CyberObsidian)
+            .background(SlateDarkBackground)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Header Card
         item {
-            EdithHudCard(borderColor = ElectricCyan) {
+            EdithHudCard(borderColor = SlateBorder) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -51,26 +50,27 @@ fun CapabilitiesScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "MODULAR CAPABILITY SANDBOX",
+                            text = "Modular Capability Plugins",
                             style = MaterialTheme.typography.titleMedium,
-                            color = CyberTextPrimary,
+                            color = TextPrimary,
                             fontWeight = FontWeight.Bold
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Every capability is a modular plugin with execution policies & permission isolation.",
+                            text = "Modular capabilities with strict execution policies and permission isolation.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary
+                            color = TextSecondary
                         )
                     }
                     Button(
                         onClick = { showAddDialog = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = ElectricCyan),
+                        colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.testTag("add_capability_button")
                     ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = CyberObsidian)
+                        Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = TextPrimary)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("PLUGIN", color = CyberObsidian, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Add Plugin", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -78,17 +78,17 @@ fun CapabilitiesScreen(
 
         item {
             Text(
-                text = "REGISTERED CAPABILITIES (${capabilities.size})",
-                style = MaterialTheme.typography.labelMedium,
-                color = ElectricCyan,
-                letterSpacing = 1.sp
+                text = "Registered Capabilities (${capabilities.size})",
+                style = MaterialTheme.typography.titleSmall,
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold
             )
         }
 
         items(capabilities) { cap ->
             EdithHudCard(
-                borderColor = if (cap.isEnabled) ElectricCyan.copy(alpha = 0.4f) else CyberBorder,
-                cornerRadius = 10.dp
+                borderColor = if (cap.isEnabled) AccentBlue.copy(alpha = 0.4f) else SlateBorder,
+                cornerRadius = 12.dp
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -100,21 +100,22 @@ fun CapabilitiesScreen(
                             Text(
                                 text = cap.name,
                                 style = MaterialTheme.typography.titleSmall,
-                                color = CyberTextPrimary,
+                                color = TextPrimary,
                                 fontWeight = FontWeight.Bold
                             )
                             if (cap.isCustom) {
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Surface(
-                                    color = NeonViolet.copy(alpha = 0.2f),
+                                    color = AccentIndigo.copy(alpha = 0.2f),
                                     shape = RoundedCornerShape(4.dp)
                                 ) {
                                     Text(
                                         text = "CUSTOM",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = NeonViolet,
-                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                                        fontSize = 8.sp
+                                        color = AccentIndigo,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -123,32 +124,32 @@ fun CapabilitiesScreen(
                         Text(
                             text = cap.description,
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary
+                            color = TextSecondary
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Surface(
-                                color = CyberSurface,
+                                color = SlateSurface,
                                 shape = RoundedCornerShape(4.dp)
                             ) {
                                 Text(
                                     text = "Category: ${cap.category}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = ElectricCyan,
+                                    color = AccentBlue,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    fontSize = 9.sp
+                                    fontSize = 10.sp
                                 )
                             }
                             Surface(
-                                color = CyberSurface,
+                                color = SlateSurface,
                                 shape = RoundedCornerShape(4.dp)
                             ) {
                                 Text(
                                     text = "Policy: ${cap.executionPolicy}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (cap.executionPolicy == ExecutionPolicy.USER_APPROVAL_REQUIRED) CyberAmber else MatrixGreen,
+                                    color = if (cap.executionPolicy == ExecutionPolicy.USER_APPROVAL_REQUIRED) StatusWarning else StatusSuccess,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    fontSize = 9.sp
+                                    fontSize = 10.sp
                                 )
                             }
                         }
@@ -158,10 +159,10 @@ fun CapabilitiesScreen(
                         checked = cap.isEnabled,
                         onCheckedChange = { enabled -> onToggleCapability(cap.id, enabled) },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = CyberObsidian,
-                            checkedTrackColor = ElectricCyan,
-                            uncheckedThumbColor = CyberTextSecondary,
-                            uncheckedTrackColor = CyberSurface
+                            checkedThumbColor = TextPrimary,
+                            checkedTrackColor = AccentBlue,
+                            uncheckedThumbColor = TextSecondary,
+                            uncheckedTrackColor = SlateSurface
                         ),
                         modifier = Modifier.testTag("capability_switch_${cap.id}")
                     )
@@ -173,43 +174,43 @@ fun CapabilitiesScreen(
     if (showAddDialog) {
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
-            containerColor = CyberCard,
+            containerColor = SlateCard,
             title = {
-                Text(text = "CREATE CUSTOM CAPABILITY PLUGIN", color = CyberTextPrimary, fontWeight = FontWeight.Bold)
+                Text(text = "Create Custom Capability Plugin", color = TextPrimary, fontWeight = FontWeight.Bold)
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = nameInput,
                         onValueChange = { nameInput = it },
-                        label = { Text("Plugin Name") },
+                        label = { Text("Plugin Name", color = TextSecondary) },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = CyberTextPrimary,
-                            unfocusedTextColor = CyberTextPrimary,
-                            focusedBorderColor = ElectricCyan,
-                            unfocusedBorderColor = CyberBorder
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            focusedBorderColor = AccentBlue,
+                            unfocusedBorderColor = SlateBorder
                         )
                     )
                     OutlinedTextField(
                         value = descInput,
                         onValueChange = { descInput = it },
-                        label = { Text("Description") },
+                        label = { Text("Description", color = TextSecondary) },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = CyberTextPrimary,
-                            unfocusedTextColor = CyberTextPrimary,
-                            focusedBorderColor = ElectricCyan,
-                            unfocusedBorderColor = CyberBorder
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            focusedBorderColor = AccentBlue,
+                            unfocusedBorderColor = SlateBorder
                         )
                     )
                     OutlinedTextField(
                         value = permInput,
                         onValueChange = { permInput = it },
-                        label = { Text("Permissions (e.g. NETWORK, FILE)") },
+                        label = { Text("Permissions (e.g. NETWORK, FILE)", color = TextSecondary) },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = CyberTextPrimary,
-                            unfocusedTextColor = CyberTextPrimary,
-                            focusedBorderColor = ElectricCyan,
-                            unfocusedBorderColor = CyberBorder
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            focusedBorderColor = AccentBlue,
+                            unfocusedBorderColor = SlateBorder
                         )
                     )
                 }
@@ -225,16 +226,17 @@ fun CapabilitiesScreen(
                             permInput = ""
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ElectricCyan)
+                    colors = ButtonDefaults.buttonColors(containerColor = AccentBlue)
                 ) {
-                    Text("ADD PLUGIN", color = CyberObsidian, fontWeight = FontWeight.Bold)
+                    Text("Add Plugin", color = TextPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAddDialog = false }) {
-                    Text("CANCEL", color = CyberTextSecondary)
+                    Text("Cancel", color = TextSecondary)
                 }
             }
         )
     }
 }
+
