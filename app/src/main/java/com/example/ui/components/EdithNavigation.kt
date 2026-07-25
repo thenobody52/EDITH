@@ -2,14 +2,20 @@ package com.example.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -48,45 +54,65 @@ fun EdithBottomNavigation(
         EdithNavigationScreen.SKILLS
     )
 
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
             .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
     ) {
-        NavigationBar(
-            containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = 0.dp,
-            modifier = Modifier.testTag("bottom_nav_bar")
-        ) {
-            primaryTabs.forEach { screen ->
-                val isSelected = currentScreen == screen
-                NavigationBarItem(
-                    selected = isSelected,
-                    onClick = { onScreenSelect(screen) },
-                    icon = {
-                        Icon(
-                            imageVector = if (isSelected) screen.iconFilled else screen.iconOutlined,
-                            contentDescription = screen.title,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = screen.title.split(" ").first(),
-                            fontSize = 11.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                    )
+        Surface(
+            color = GlassSurface,
+            shape = RoundedCornerShape(32.dp),
+            modifier = Modifier
+                .shadow(
+                    elevation = 6.dp,
+                    shape = RoundedCornerShape(32.dp),
+                    ambientColor = Color(0x14000000),
+                    spotColor = Color(0x10000000)
                 )
+                .border(1.dp, GlassBorder, RoundedCornerShape(32.dp))
+                .border(0.5.dp, GlassBorderSubtle, RoundedCornerShape(32.dp))
+        ) {
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .testTag("bottom_nav_bar"),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                primaryTabs.forEach { screen ->
+                    val isSelected = currentScreen == screen
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(if (isSelected) PillButtonDark else Color.Transparent)
+                            .clickable { onScreenSelect(screen) }
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = if (isSelected) screen.iconFilled else screen.iconOutlined,
+                                contentDescription = screen.title,
+                                tint = if (isSelected) PillButtonOnDark else GlassTextSecondary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            if (isSelected) {
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = screen.title.split(" ").first(),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PillButtonOnDark
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -100,43 +126,44 @@ fun EdithDrawerContent(
 ) {
     ModalDrawerSheet(
         modifier = modifier.width(320.dp),
-        drawerContainerColor = MaterialTheme.colorScheme.surface,
-        drawerContentColor = MaterialTheme.colorScheme.onSurface
+        drawerContainerColor = GlassSurface,
+        drawerContentColor = GlassTextPrimary
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp)
+                .padding(20.dp)
         ) {
             // Header Banner
             Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(16.dp),
+                color = GlassCard,
+                shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp)
+                    .border(1.dp, GlassBorder, RoundedCornerShape(24.dp))
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(18.dp)) {
                     Row(
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "EDITH AI OS",
+                            text = "Claude OS",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = GlassTextPrimary
                         )
                         Surface(
-                            color = MaterialTheme.colorScheme.primary,
-                            shape = RoundedCornerShape(6.dp)
+                            color = PillButtonDark,
+                            shape = RoundedCornerShape(12.dp)
                         ) {
                             Text(
-                                text = "PRO",
+                                text = "Pro",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                color = PillButtonOnDark,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -144,15 +171,15 @@ fun EdithDrawerContent(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Tree & Web Hybrid Navigation Hub",
+                        text = "Minimalist Glassmorphism Workspace",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                        color = GlassTextSecondary,
                         fontSize = 12.sp
                     )
                 }
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = GlassBorderSubtle)
             Spacer(modifier = Modifier.height(12.dp))
 
             // Navigation Sections
@@ -173,7 +200,7 @@ fun EdithDrawerContent(
                             Text(
                                 text = sectionTitle,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = GlassTextMuted,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.sp,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
@@ -187,13 +214,14 @@ fun EdithDrawerContent(
                                             Text(
                                                 text = screen.title,
                                                 style = MaterialTheme.typography.titleSmall,
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                color = if (isSelected) GlassTextPrimary else GlassTextSecondary
                                             )
                                             Text(
                                                 text = screen.subtitle,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontSize = 10.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                color = GlassTextMuted
                                             )
                                         }
                                     },
@@ -203,13 +231,13 @@ fun EdithDrawerContent(
                                         Icon(
                                             imageVector = if (isSelected) screen.iconFilled else screen.iconOutlined,
                                             contentDescription = screen.title,
-                                            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                            tint = if (isSelected) GlassTextPrimary else GlassTextSecondary
                                         )
                                     },
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape(16.dp),
                                     colors = NavigationDrawerItemDefaults.colors(
-                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                                        unselectedContainerColor = androidx.compose.ui.graphics.Color.Transparent
+                                        selectedContainerColor = GlassCard,
+                                        unselectedContainerColor = Color.Transparent
                                     ),
                                     modifier = Modifier.padding(vertical = 2.dp)
                                 )
@@ -220,18 +248,19 @@ fun EdithDrawerContent(
             }
 
             Spacer(modifier = Modifier.height(8.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = GlassBorderSubtle)
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = "FRAZIYM TECH & AI • Founder Akik Faraji",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = GlassTextMuted,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
         }
     }
 }
+
 
 

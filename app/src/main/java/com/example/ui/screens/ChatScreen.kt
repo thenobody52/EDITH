@@ -17,6 +17,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,21 +41,21 @@ fun ChatScreen(
         "Audit repository architecture",
         "Generate a Room entity",
         "Analyze code complexity",
-        "Explain EDITH capabilities",
+        "Explain Claude capabilities",
         "Test Gemini API bridge"
     )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SlateDarkBackground)
+            .background(Color.Transparent)
     ) {
         // Chat Header Status Pill
         Surface(
-            color = SlateSurface,
+            color = GlassSurface,
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, SlateBorderSubtle)
+                .border(0.5.dp, GlassBorderSubtle)
         ) {
             Row(
                 modifier = Modifier
@@ -67,24 +69,25 @@ fun ChatScreen(
                         modifier = Modifier
                             .size(8.dp)
                             .clip(CircleShape)
-                            .background(StatusSuccess)
+                            .background(AccentSuccessGreen)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Real Gemini Bridge • ${selectedModel?.name ?: "Default Gemini"}",
+                        text = "Real Gemini Bridge • ${selectedModel?.name ?: "Claude Sonnet 3.5"}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = TextPrimary,
+                        color = GlassTextPrimary,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
                 Surface(
-                    color = AccentBlue.copy(alpha = 0.15f),
-                    shape = RoundedCornerShape(12.dp)
+                    color = GlassCard,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.border(1.dp, GlassBorder, RoundedCornerShape(12.dp))
                 ) {
                     Text(
                         text = selectedModel?.provider?.name ?: "Active",
                         style = MaterialTheme.typography.labelSmall,
-                        color = AccentBlue,
+                        color = GlassTextSecondary,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
@@ -111,60 +114,70 @@ fun ChatScreen(
                     if (!isUser) {
                         Image(
                             painter = painterResource(id = R.drawable.edith_app_logo_1784909888844),
-                            contentDescription = "EDITH AI",
+                            contentDescription = "Claude AI",
                             modifier = Modifier
                                 .size(32.dp)
                                 .clip(CircleShape)
-                                .border(1.dp, AccentBlue, CircleShape)
+                                .border(1.dp, GlassBorder, CircleShape)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                     }
 
                     Surface(
-                        color = if (isUser) AccentBlue else SlateCard,
+                        color = if (isUser) PillButtonDark else GlassCard,
                         shape = RoundedCornerShape(
-                            topStart = 16.dp,
-                            topEnd = 16.dp,
-                            bottomStart = if (isUser) 16.dp else 4.dp,
-                            bottomEnd = if (isUser) 4.dp else 16.dp
+                            topStart = 20.dp,
+                            topEnd = 20.dp,
+                            bottomStart = if (isUser) 20.dp else 4.dp,
+                            bottomEnd = if (isUser) 4.dp else 20.dp
                         ),
                         modifier = Modifier
                             .widthIn(max = 300.dp)
+                            .shadow(
+                                elevation = 2.dp,
+                                shape = RoundedCornerShape(
+                                    topStart = 20.dp,
+                                    topEnd = 20.dp,
+                                    bottomStart = if (isUser) 20.dp else 4.dp,
+                                    bottomEnd = if (isUser) 4.dp else 20.dp
+                                ),
+                                spotColor = Color(0x0C000000)
+                            )
                             .border(
                                 1.dp,
-                                if (isUser) AccentBlueDark else SlateBorder,
+                                if (isUser) Color.Transparent else GlassBorder,
                                 RoundedCornerShape(
-                                    topStart = 16.dp,
-                                    topEnd = 16.dp,
-                                    bottomStart = if (isUser) 16.dp else 4.dp,
-                                    bottomEnd = if (isUser) 4.dp else 16.dp
+                                    topStart = 20.dp,
+                                    topEnd = 20.dp,
+                                    bottomStart = if (isUser) 20.dp else 4.dp,
+                                    bottomEnd = if (isUser) 4.dp else 20.dp
                                 )
                             )
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
+                        Column(modifier = Modifier.padding(14.dp)) {
                             Row(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = if (isUser) "YOU" else "EDITH AI OS",
+                                    text = if (isUser) "YOU" else "Claude OS",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (isUser) TextPrimary else AccentCyan,
+                                    color = if (isUser) PillButtonOnDark else GlassTextPrimary,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp
                                 )
                                 if (!isUser && msg.modelUsed != null) {
                                     Surface(
-                                        color = SlateDarkBackground.copy(alpha = 0.5f),
-                                        shape = RoundedCornerShape(4.dp)
+                                        color = GlassCanvasBackground,
+                                        shape = RoundedCornerShape(6.dp)
                                     ) {
                                         Text(
                                             text = msg.modelUsed,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = TextSecondary,
+                                            color = GlassTextMuted,
                                             fontSize = 9.sp,
-                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
                                     }
                                 }
@@ -173,25 +186,25 @@ fun ChatScreen(
                             Text(
                                 text = msg.text,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextPrimary,
+                                color = if (isUser) PillButtonOnDark else GlassTextPrimary,
                                 lineHeight = 20.sp
                             )
                             if (!isUser && msg.reasoning != null) {
                                 Spacer(modifier = Modifier.height(8.dp))
-                                HorizontalDivider(color = SlateBorder)
+                                HorizontalDivider(color = GlassBorderSubtle)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         imageVector = Icons.Default.Psychology,
                                         contentDescription = "Reasoning",
-                                        tint = StatusSuccess,
+                                        tint = AccentSuccessGreen,
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
                                         text = msg.reasoning,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = StatusSuccess,
+                                        color = AccentSuccessGreen,
                                         fontSize = 11.sp
                                     )
                                 }
@@ -205,14 +218,13 @@ fun ChatScreen(
                             modifier = Modifier
                                 .size(32.dp)
                                 .clip(CircleShape)
-                                .background(AccentIndigo)
-                                .border(1.dp, TextPrimary.copy(alpha = 0.3f), CircleShape),
+                                .background(PillButtonDark),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Person,
                                 contentDescription = "User",
-                                tint = TextPrimary,
+                                tint = PillButtonOnDark,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -221,7 +233,7 @@ fun ChatScreen(
             }
         }
 
-        // Quick Prompt Suggestions
+        // Quick Prompt Suggestions (Pill Chips)
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
@@ -230,27 +242,29 @@ fun ChatScreen(
         ) {
             items(quickPrompts) { prompt ->
                 Surface(
-                    color = SlateCard,
-                    shape = RoundedCornerShape(16.dp),
+                    color = GlassCard,
+                    shape = RoundedCornerShape(20.dp),
                     modifier = Modifier
-                        .border(1.dp, SlateBorder, RoundedCornerShape(16.dp))
+                        .shadow(1.dp, RoundedCornerShape(20.dp), spotColor = Color(0x08000000))
+                        .border(1.dp, GlassBorder, RoundedCornerShape(20.dp))
+                        .border(0.5.dp, GlassBorderSubtle, RoundedCornerShape(20.dp))
                         .clickable { onSendMessage(prompt) }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
                             contentDescription = null,
-                            tint = AccentCyan,
+                            tint = GlassTextSecondary,
                             modifier = Modifier.size(12.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = prompt,
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextPrimary,
+                            color = GlassTextPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -259,37 +273,39 @@ fun ChatScreen(
             }
         }
 
-        // Input Bar
+        // Floating Glassmorphism Input Bar
         Surface(
-            color = SlateSurface,
-            tonalElevation = 4.dp,
+            color = GlassSurface,
+            shape = RoundedCornerShape(28.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, SlateBorderSubtle)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .shadow(6.dp, RoundedCornerShape(28.dp), spotColor = Color(0x10000000))
+                .border(1.dp, GlassBorder, RoundedCornerShape(28.dp))
+                .border(0.5.dp, GlassBorderSubtle, RoundedCornerShape(28.dp))
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(12.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedTextField(
                     value = inputText,
                     onValueChange = { inputText = it },
-                    placeholder = { Text("Ask EDITH AI OS...", color = TextMuted) },
+                    placeholder = { Text("How can I help you today?", color = GlassTextMuted, fontSize = 14.sp) },
                     modifier = Modifier
                         .weight(1f)
                         .testTag("chat_input_field"),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = SlateCard,
-                        unfocusedContainerColor = SlateCard,
-                        focusedBorderColor = AccentBlue,
-                        unfocusedBorderColor = SlateBorder,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
-                    ),
-                    shape = RoundedCornerShape(14.dp)
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedBorderColor = Color.Transparent,
+                        unfocusedBorderColor = Color.Transparent,
+                        focusedTextColor = GlassTextPrimary,
+                        unfocusedTextColor = GlassTextPrimary
+                    )
                 )
 
                 IconButton(
@@ -300,15 +316,15 @@ fun ChatScreen(
                         }
                     },
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(42.dp)
                         .clip(CircleShape)
-                        .background(AccentBlue)
+                        .background(PillButtonDark)
                         .testTag("chat_send_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Send,
+                        imageVector = Icons.Default.ArrowUpward,
                         contentDescription = "Send",
-                        tint = TextPrimary,
+                        tint = PillButtonOnDark,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -316,5 +332,6 @@ fun ChatScreen(
         }
     }
 }
+
 
 

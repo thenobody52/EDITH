@@ -2,43 +2,68 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Pro Silicon Dark Palette (Claude, Google, OpenAI Aesthetic)
-val SlateDarkBackground = Color(0xFF090D16) // Obsidian Dark Base
-val SlateSurface = Color(0xFF111827)        // Glass Elevated Dark Surface
-val SlateCard = Color(0xFF1F2937)           // Pro Container Card
-val SlateBorder = Color(0xFF374151)         // High-Precision Border Line
-val SlateBorderSubtle = Color(0xFF1F2937)   // Subtle Surface Divider
+// Warm Alabaster & Cream Glass Base (Claude / Modern Minimalist AI Aesthetic)
+val GlassCanvasBackground = Color(0xFFF7F5F0)    // Soft Warm Light Alabaster Canvas
+val GlassSurface = Color(0xF2FFFFFF)             // High-Opacity Translucent Glass Surface (95%)
+val GlassCard = Color(0xC8FFFFFF)                // Frosted Glass Card Surface (78%)
+val GlassCardSubtle = Color(0x99FFFFFF)          // Subordinate Glass Surface (60%)
+val GlassBorder = Color(0x66FFFFFF)              // Crisp White Glass Inner Highlight
+val GlassBorderSubtle = Color(0x1F000000)        // Soft Subtle Outer Border
 
-// Pro Accent Tokens
-val AccentBlue = Color(0xFF3B82F6)         // Electric Silicon Blue
-val AccentBlueDark = Color(0xFF1D4ED8)     // Deep Blue Accent
-val AccentLightBlue = Color(0xFF60A5FA)    // Soft Blue Highlight
-val AccentCyan = Color(0xFF06B6D4)         // Cyber Cyan Token
-val AccentIndigo = Color(0xFF6366F1)       // Soft Violet / Claude Style Accent
-val StatusSuccess = Color(0xFF10B981)      // Emerald Active Green
-val StatusWarning = Color(0xFFF59E0B)      // Warning Amber
-val StatusError = Color(0xFFEF4444)        // Soft Crimson Red
+// Soft Ambient Mesh Gradient Glows
+val MeshBlueGlow = Color(0xFFC7DCFF)            // Soft Ambient Pastel Blue Halo
+val MeshAmberGlow = Color(0xFFFFDFC4)           // Soft Ambient Pastel Amber Halo
+val MeshIndigoGlow = Color(0xFFE2E0FF)          // Soft Ambient Pastel Indigo Halo
+val MeshGreenGlow = Color(0xFFD1F4E0)           // Soft Ambient Emerald Halo
 
-// Pro Neutral Typography Colors
-val TextPrimary = Color(0xFFF9FAFB)        // Pure White Text
-val TextSecondary = Color(0xFF9CA3AF)      // Slate Secondary Text
-val TextMuted = Color(0xFF6B7280)          // Soft Subtitle Muted Text
+// Pro Dark Charcoal Typography Tokens
+val GlassTextPrimary = Color(0xFF141415)        // Rich Dark Charcoal Primary Text
+val GlassTextSecondary = Color(0xFF5A5A5E)      // Refined Medium Charcoal Secondary Text
+val GlassTextMuted = Color(0xFF8E8E93)          // Soft Muted Subtitle Text
 
-// Aliases for seamless backward compatibility
-val CyberObsidian = SlateDarkBackground
-val CyberSurface = SlateSurface
-val CyberCard = SlateCard
-val CyberBorder = SlateBorder
+// Button & Pill Accent Tokens
+val PillButtonDark = Color(0xFF1C1C1E)          // Deep Charcoal Capsule Button Base
+val PillButtonOnDark = Color(0xFFFFFFFF)        // Pure White Text on Dark Pill
+val AccentPrimaryBlue = Color(0xFF2563EB)       // Vibrant Pure Accent Blue
+val AccentWarmAmber = Color(0xFFD97706)        // Soft Warm Amber Accent
+val AccentSuccessGreen = Color(0xFF059669)     // Refined Emerald Success
+val AccentErrorRed = Color(0xFFDC2626)         // Soft Crimson Error Red
 
-val ElectricCyan = AccentBlue
+// Legacy Aliases for Seamless Backward Compatibility
+val SlateDarkBackground = GlassCanvasBackground
+val SlateSurface = GlassSurface
+val SlateCard = GlassCard
+val SlateBorder = GlassBorderSubtle
+val SlateBorderSubtle = GlassBorderSubtle
+
+val AccentBlue = AccentPrimaryBlue
+val AccentBlueDark = Color(0xFF1D4ED8)
+val AccentLightBlue = Color(0xFF60A5FA)
+val AccentCyan = Color(0xFF0EA5E9)
+val AccentIndigo = Color(0xFF6366F1)
+val StatusSuccess = AccentSuccessGreen
+val StatusWarning = AccentWarmAmber
+val StatusError = AccentErrorRed
+
+val TextPrimary = GlassTextPrimary
+val TextSecondary = GlassTextSecondary
+val TextMuted = GlassTextMuted
+
+val CyberObsidian = GlassCanvasBackground
+val CyberSurface = GlassSurface
+val CyberCard = GlassCard
+val CyberBorder = GlassBorderSubtle
+
+val ElectricCyan = AccentPrimaryBlue
 val ElectricCyanDark = AccentBlueDark
 val NeonViolet = AccentIndigo
-val MatrixGreen = StatusSuccess
-val CyberAmber = StatusWarning
-val CyberRed = StatusError
+val MatrixGreen = AccentSuccessGreen
+val CyberAmber = AccentWarmAmber
+val CyberRed = AccentErrorRed
 
-val CyberTextPrimary = TextPrimary
-val CyberTextSecondary = TextSecondary
-val CyberTextMuted = TextMuted
+val CyberTextPrimary = GlassTextPrimary
+val CyberTextSecondary = GlassTextSecondary
+val CyberTextMuted = GlassTextMuted
+
 
 

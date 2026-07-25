@@ -18,7 +18,6 @@ import com.example.ui.components.EdithBottomNavigation
 import com.example.ui.components.EdithHeader
 import com.example.ui.components.EdithNavigationScreen
 import com.example.ui.screens.*
-import com.example.ui.theme.CyberObsidian
 import com.example.ui.theme.MyApplicationTheme
 
 class MainActivity : ComponentActivity() {
@@ -96,14 +95,13 @@ fun EdithAppContent(viewModel: MainViewModel) {
                     }
                 )
             },
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets.systemBars
         ) { innerPadding ->
-            Box(
+            com.example.ui.components.GlassBackground(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .background(MaterialTheme.colorScheme.background)
             ) {
                 if (isVaultViewActive) {
                     PermissionVaultScreen(
@@ -113,6 +111,7 @@ fun EdithAppContent(viewModel: MainViewModel) {
                         }
                     )
                 } else {
+
                     when (currentScreen) {
                         EdithNavigationScreen.HOME -> HomeScreen(
                             systemMetrics = systemMetrics,

@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.PermissionRule
 import com.example.data.model.RiskLevel
 import com.example.ui.components.EdithHudCard
-import com.example.ui.theme.*
 
 @Composable
 fun PermissionVaultScreen(
@@ -28,17 +27,20 @@ fun PermissionVaultScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(CyberObsidian)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            EdithHudCard(borderColor = NeonViolet) {
+            EdithHudCard(
+                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                cornerRadius = 14.dp
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.Security,
                         contentDescription = "Vault",
-                        tint = NeonViolet,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(28.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -46,13 +48,14 @@ fun PermissionVaultScreen(
                         Text(
                             text = "SECURITY & PERMISSION VAULT",
                             style = MaterialTheme.typography.titleMedium,
-                            color = CyberTextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "Action approval rules, execution isolation policies, and sandbox security controls.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -60,22 +63,44 @@ fun PermissionVaultScreen(
         }
 
         item {
-            Text(
-                text = "CAPABILITY APPROVAL POLICIES (${permissionRules.size})",
-                style = MaterialTheme.typography.labelMedium,
-                color = ElectricCyan,
-                letterSpacing = 1.sp
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "CAPABILITY APPROVAL POLICIES",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = "${permissionRules.size} Rules",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 10.sp,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+            }
         }
 
         items(permissionRules) { rule ->
+            val riskColor = when (rule.riskLevel) {
+                RiskLevel.HIGH, RiskLevel.CRITICAL -> MaterialTheme.colorScheme.error
+                RiskLevel.MEDIUM -> MaterialTheme.colorScheme.secondary
+                else -> MaterialTheme.colorScheme.tertiary
+            }
+
             EdithHudCard(
-                borderColor = when (rule.riskLevel) {
-                    RiskLevel.HIGH, RiskLevel.CRITICAL -> CyberRed
-                    RiskLevel.MEDIUM -> CyberAmber
-                    else -> MatrixGreen
-                }.copy(alpha = 0.5f),
-                cornerRadius = 10.dp
+                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                cornerRadius = 10.dp,
+                contentPadding = 12.dp
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -87,24 +112,21 @@ fun PermissionVaultScreen(
                             Text(
                                 text = rule.capabilityName,
                                 style = MaterialTheme.typography.titleSmall,
-                                color = CyberTextPrimary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Surface(
-                                color = when (rule.riskLevel) {
-                                    RiskLevel.HIGH, RiskLevel.CRITICAL -> CyberRed.copy(alpha = 0.2f)
-                                    RiskLevel.MEDIUM -> CyberAmber.copy(alpha = 0.2f)
-                                    else -> MatrixGreen.copy(alpha = 0.2f)
-                                },
+                                color = riskColor.copy(alpha = 0.15f),
                                 shape = RoundedCornerShape(4.dp)
                             ) {
                                 Text(
                                     text = "${rule.riskLevel} RISK",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = CyberTextPrimary,
+                                    color = riskColor,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    fontSize = 8.sp
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
                         }
@@ -112,22 +134,18 @@ fun PermissionVaultScreen(
                         Text(
                             text = if (rule.requiresExplicitApproval) "Requires explicit user confirmation before execution." else "Auto-approved within safe sandbox.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp
                         )
                     }
 
                     Switch(
                         checked = rule.requiresExplicitApproval,
-                        onCheckedChange = { requiresApproval -> onToggleApprovalPolicy(rule.capabilityId, requiresApproval) },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = CyberObsidian,
-                            checkedTrackColor = NeonViolet,
-                            uncheckedThumbColor = CyberTextSecondary,
-                            uncheckedTrackColor = CyberSurface
-                        )
+                        onCheckedChange = { requiresApproval -> onToggleApprovalPolicy(rule.capabilityId, requiresApproval) }
                     )
                 }
             }
         }
     }
 }
+

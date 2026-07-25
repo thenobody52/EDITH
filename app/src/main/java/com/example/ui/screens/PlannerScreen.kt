@@ -22,7 +22,6 @@ import com.example.data.model.GoalPlan
 import com.example.data.model.PlanStatus
 import com.example.data.model.SubtaskItem
 import com.example.ui.components.EdithHudCard
-import com.example.ui.theme.*
 import org.json.JSONArray
 
 @Composable
@@ -67,20 +66,21 @@ fun PlannerScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(CyberObsidian)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Planner Header
         item {
             EdithHudCard(
-                borderColor = ElectricCyan
+                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                cornerRadius = 14.dp
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.AccountTree,
                         contentDescription = "Planner",
-                        tint = ElectricCyan,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(28.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -88,13 +88,14 @@ fun PlannerScreen(
                         Text(
                             text = "GOAL DECOMPOSITION ENGINE",
                             style = MaterialTheme.typography.titleMedium,
-                            color = CyberTextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "Deconstructs high-level objectives into executable subtasks with risk ratings & token budgets.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -103,11 +104,16 @@ fun PlannerScreen(
 
         // New Goal Input
         item {
-            EdithHudCard {
+            EdithHudCard(
+                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                cornerRadius = 12.dp
+            ) {
                 Text(
                     text = "CONFIGURE NEW AUTONOMOUS GOAL",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = ElectricCyan
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.5.sp
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 OutlinedTextField(
@@ -116,15 +122,7 @@ fun PlannerScreen(
                     label = { Text("Goal Title (e.g. Build SQLite Cache Layer)") },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("goal_title_input"),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = CyberSurface,
-                        unfocusedContainerColor = CyberSurface,
-                        focusedBorderColor = ElectricCyan,
-                        unfocusedBorderColor = CyberBorder,
-                        focusedTextColor = CyberTextPrimary,
-                        unfocusedTextColor = CyberTextPrimary
-                    )
+                        .testTag("goal_title_input")
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
@@ -133,15 +131,7 @@ fun PlannerScreen(
                     label = { Text("Detailed Instructions / Context") },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("goal_desc_input"),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = CyberSurface,
-                        unfocusedContainerColor = CyberSurface,
-                        focusedBorderColor = ElectricCyan,
-                        unfocusedBorderColor = CyberBorder,
-                        focusedTextColor = CyberTextPrimary,
-                        unfocusedTextColor = CyberTextPrimary
-                    )
+                        .testTag("goal_desc_input")
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(
@@ -155,11 +145,11 @@ fun PlannerScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("generate_plan_button"),
-                    colors = ButtonDefaults.buttonColors(containerColor = ElectricCyan)
+                    shape = RoundedCornerShape(8.dp)
                 ) {
-                    Icon(imageVector = Icons.Default.AutoAwesome, contentDescription = null, tint = CyberObsidian)
+                    Icon(imageVector = Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("DECONSTRUCT GOAL INTO PLAN", color = CyberObsidian, fontWeight = FontWeight.Bold)
+                    Text("DECONSTRUCT GOAL INTO PLAN", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 }
             }
         }
@@ -168,39 +158,37 @@ fun PlannerScreen(
         if (currentPlan != null) {
             item {
                 EdithHudCard(
-                    borderColor = NeonViolet
+                    borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                    cornerRadius = 12.dp
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "CURRENT PLAN: ${currentPlan.goalTitle}",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = CyberTextPrimary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "Complexity: ${currentPlan.complexityRating} • Est. Tokens: ${currentPlan.estimatedTokens} • Est Cost: $${String.format("%.5f", currentPlan.estimatedCostUSD)}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = ElectricCyan
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                         Surface(
-                            color = when (currentPlan.status) {
-                                PlanStatus.IN_PROGRESS -> MatrixGreen.copy(alpha = 0.2f)
-                                PlanStatus.COMPLETED -> ElectricCyan.copy(alpha = 0.2f)
-                                else -> NeonViolet.copy(alpha = 0.2f)
-                            },
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.border(1.dp, NeonViolet, RoundedCornerShape(12.dp))
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
                                 text = "${currentPlan.status}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = CyberTextPrimary,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
@@ -211,69 +199,99 @@ fun PlannerScreen(
                         onClick = { onExecutePlan(currentPlan) },
                         enabled = !isExecuting && currentPlan.status != PlanStatus.COMPLETED,
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = MatrixGreen)
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Text(
                             text = if (isExecuting) "EXECUTING PLAN..." else if (currentPlan.status == PlanStatus.COMPLETED) "PLAN EXECUTED" else "APPROVE & EXECUTE GOAL PLAN",
-                            color = CyberObsidian,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
                         )
                     }
                 }
             }
 
             item {
-                Text(
-                    text = "DECOMPOSED SUBTASKS PIPELINE",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = ElectricCyan,
-                    letterSpacing = 1.sp
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "DECOMPOSED SUBTASKS PIPELINE",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = "${parsedSubtasks.size} Steps",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 10.sp,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
+                }
             }
 
             items(parsedSubtasks) { subtask ->
+                val riskColor = when (subtask.riskLevel) {
+                    "HIGH" -> MaterialTheme.colorScheme.error
+                    "MEDIUM" -> MaterialTheme.colorScheme.secondary
+                    else -> MaterialTheme.colorScheme.tertiary
+                }
+
                 EdithHudCard(
-                    cornerRadius = 8.dp
+                    cornerRadius = 8.dp,
+                    contentPadding = 12.dp,
+                    borderColor = MaterialTheme.colorScheme.outlineVariant
                 ) {
                     Row(
                         verticalAlignment = Alignment.Top,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(CircleShape)
-                                .background(CyberSurface)
-                                .border(1.dp, ElectricCyan, CircleShape),
-                            contentAlignment = Alignment.Center
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.size(26.dp)
                         ) {
-                            Text(text = "${subtask.order}", color = ElectricCyan, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "${subtask.order}",
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp
+                                )
+                            }
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
                                     text = subtask.title,
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = CyberTextPrimary,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Surface(
-                                    color = when (subtask.riskLevel) {
-                                        "HIGH" -> CyberRed.copy(alpha = 0.2f)
-                                        "MEDIUM" -> CyberAmber.copy(alpha = 0.2f)
-                                        else -> MatrixGreen.copy(alpha = 0.2f)
-                                    },
-                                    shape = RoundedCornerShape(8.dp)
+                                    color = riskColor.copy(alpha = 0.15f),
+                                    shape = RoundedCornerShape(4.dp)
                                 ) {
                                     Text(
                                         text = "${subtask.riskLevel} RISK",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = CyberTextPrimary,
+                                        color = riskColor,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                        fontSize = 9.sp
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -281,14 +299,16 @@ fun PlannerScreen(
                             Text(
                                 text = subtask.description,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = CyberTextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 12.sp
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = "Required Plugin: ${subtask.requiredCapabilityId}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = ElectricCyan,
-                                fontSize = 10.sp
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Medium
                             )
                         }
                     }
@@ -297,3 +317,4 @@ fun PlannerScreen(
         }
     }
 }
+

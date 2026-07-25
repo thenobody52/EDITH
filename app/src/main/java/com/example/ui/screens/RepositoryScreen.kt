@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.core.context.ContextEngine
 import com.example.ui.components.EdithHudCard
-import com.example.ui.theme.*
 
 @Composable
 fun RepositoryScreen(
@@ -29,17 +28,20 @@ fun RepositoryScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(CyberObsidian)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            EdithHudCard(borderColor = CyberAmber) {
+            EdithHudCard(
+                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                cornerRadius = 14.dp
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.Folder,
                         contentDescription = "Repo",
-                        tint = CyberAmber,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(28.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -47,13 +49,14 @@ fun RepositoryScreen(
                         Text(
                             text = "REPOSITORY EXPLORER & CONTEXT INDEX",
                             style = MaterialTheme.typography.titleMedium,
-                            color = CyberTextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "GitNexus symbol index, architecture summaries, and token budget calculator.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -61,39 +64,67 @@ fun RepositoryScreen(
         }
 
         item {
-            EdithHudCard {
+            EdithHudCard(
+                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                cornerRadius = 12.dp
+            ) {
                 Text(
                     text = "TOKEN BUDGET & CONTEXT CAPACITY",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = CyberAmber
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.5.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = tokenBudgetStr,
                     style = MaterialTheme.typography.titleSmall,
-                    color = ElectricCyan,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "Indexed Files: ${summary.totalFiles} • Estimated Indexed Tokens: ${summary.estimatedTotalTokens}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = CyberTextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
         item {
-            Text(
-                text = "INDEXED SYMBOLS GRAPH (${summary.symbols.size})",
-                style = MaterialTheme.typography.labelMedium,
-                color = ElectricCyan,
-                letterSpacing = 1.sp
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "INDEXED SYMBOLS GRAPH",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = "${summary.symbols.size} Symbols",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 10.sp,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+            }
         }
 
         items(summary.symbols) { sym ->
-            EdithHudCard(cornerRadius = 8.dp) {
+            EdithHudCard(
+                cornerRadius = 8.dp,
+                contentPadding = 12.dp,
+                borderColor = MaterialTheme.colorScheme.outlineVariant
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -103,25 +134,27 @@ fun RepositoryScreen(
                         Text(
                             text = sym.symbolName,
                             style = MaterialTheme.typography.titleSmall,
-                            color = CyberTextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = sym.filePath,
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp
                         )
                     }
                     Surface(
-                        color = ElectricCyan.copy(alpha = 0.2f),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                         shape = RoundedCornerShape(4.dp)
                     ) {
                         Text(
                             text = sym.kind,
                             style = MaterialTheme.typography.labelSmall,
-                            color = ElectricCyan,
+                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            fontSize = 9.sp
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -129,3 +162,4 @@ fun RepositoryScreen(
         }
     }
 }
+

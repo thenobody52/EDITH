@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.MemoryNode
 import com.example.data.model.MemoryNodeType
 import com.example.ui.components.EdithHudCard
-import com.example.ui.theme.*
 
 @Composable
 fun MemoryScreen(
@@ -33,12 +32,15 @@ fun MemoryScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(CyberObsidian)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            EdithHudCard(borderColor = NeonViolet) {
+            EdithHudCard(
+                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                cornerRadius = 14.dp
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -48,41 +50,62 @@ fun MemoryScreen(
                         Text(
                             text = "KNOWLEDGE GRAPH & MEMORY ENGINE",
                             style = MaterialTheme.typography.titleMedium,
-                            color = CyberTextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "Structured memory graph storing coding styles, architecture contexts, and preferences.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Button(
                         onClick = { showDialog = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = NeonViolet),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = CyberTextPrimary)
+                        Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("MEMORY", color = CyberTextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("MEMORY", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
         }
 
         item {
-            Text(
-                text = "STORED MEMORY NODES (${memoryNodes.size})",
-                style = MaterialTheme.typography.labelMedium,
-                color = ElectricCyan,
-                letterSpacing = 1.sp
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "STORED MEMORY NODES",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = "${memoryNodes.size} Nodes",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 10.sp,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+            }
         }
 
         items(memoryNodes) { node ->
             EdithHudCard(
-                borderColor = NeonViolet.copy(alpha = 0.4f),
-                cornerRadius = 10.dp
+                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                cornerRadius = 10.dp,
+                contentPadding = 12.dp
             ) {
                 Column {
                     Row(
@@ -93,19 +116,20 @@ fun MemoryScreen(
                         Text(
                             text = node.title,
                             style = MaterialTheme.typography.titleSmall,
-                            color = CyberTextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
                         Surface(
-                            color = NeonViolet.copy(alpha = 0.2f),
+                            color = MaterialTheme.colorScheme.primaryContainer,
                             shape = RoundedCornerShape(4.dp)
                         ) {
                             Text(
                                 text = "${node.type}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = NeonViolet,
+                                color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                fontSize = 8.sp
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -113,15 +137,17 @@ fun MemoryScreen(
                     Text(
                         text = node.content,
                         style = MaterialTheme.typography.bodySmall,
-                        color = CyberTextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp
                     )
                     if (node.tagsCsv.isNotBlank()) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Tags: ${node.tagsCsv}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = ElectricCyan,
-                            fontSize = 10.sp
+                            color = MaterialTheme.colorScheme.secondary,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium
                         )
                     }
                 }
@@ -132,44 +158,25 @@ fun MemoryScreen(
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            containerColor = CyberCard,
             title = {
-                Text(text = "ADD MEMORY NODE TO GRAPH", color = CyberTextPrimary, fontWeight = FontWeight.Bold)
+                Text(text = "ADD MEMORY NODE TO GRAPH", fontWeight = FontWeight.Bold)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = titleInput,
                         onValueChange = { titleInput = it },
-                        label = { Text("Memory Title") },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = CyberTextPrimary,
-                            unfocusedTextColor = CyberTextPrimary,
-                            focusedBorderColor = NeonViolet,
-                            unfocusedBorderColor = CyberBorder
-                        )
+                        label = { Text("Memory Title") }
                     )
                     OutlinedTextField(
                         value = contentInput,
                         onValueChange = { contentInput = it },
-                        label = { Text("Memory Content") },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = CyberTextPrimary,
-                            unfocusedTextColor = CyberTextPrimary,
-                            focusedBorderColor = NeonViolet,
-                            unfocusedBorderColor = CyberBorder
-                        )
+                        label = { Text("Memory Content") }
                     )
                     OutlinedTextField(
                         value = tagsInput,
                         onValueChange = { tagsInput = it },
-                        label = { Text("Tags (comma separated)") },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = CyberTextPrimary,
-                            unfocusedTextColor = CyberTextPrimary,
-                            focusedBorderColor = NeonViolet,
-                            unfocusedBorderColor = CyberBorder
-                        )
+                        label = { Text("Tags (comma separated)") }
                     )
                 }
             },
@@ -188,17 +195,17 @@ fun MemoryScreen(
                             contentInput = ""
                             tagsInput = ""
                         }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = NeonViolet)
+                    }
                 ) {
-                    Text("SAVE TO GRAPH", color = CyberTextPrimary, fontWeight = FontWeight.Bold)
+                    Text("SAVE TO GRAPH", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text("CANCEL", color = CyberTextSecondary)
+                    Text("CANCEL")
                 }
             }
         )
     }
 }
+
