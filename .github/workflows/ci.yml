@@ -10,7 +10,8 @@
 name: Android CI Pipeline
 
 env:
-  GRADLE_OPTS: "-Dksp.incremental=false -Dorg.gradle.configuration-cache=false"
+  GRADLE_OPTS: "-Dksp.incremental=false -Dorg.gradle.configuration-cache=false -Dkotlin.compiler.execution.strategy=daemon -Dfile.encoding=UTF-8"
+  ACTIONS_RUNNER_FORCE_NODE24: "true"
 
 on:
 
