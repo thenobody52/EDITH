@@ -5,34 +5,36 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.ui.theme.SlateBorder
-import com.example.ui.theme.SlateCard
 
 @Composable
 fun EdithHudCard(
     modifier: Modifier = Modifier,
-    borderColor: Color = SlateBorder,
-    glowAccent: Color? = null,
-    cornerRadius: Dp = 14.dp,
+    borderColor: Color? = null,
+    containerColor: Color? = null,
+    cornerRadius: Dp = 12.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val effectiveBorderColor = borderColor ?: MaterialTheme.colorScheme.outline
+    val effectiveContainerColor = containerColor ?: MaterialTheme.colorScheme.surface
+
     Card(
         modifier = modifier
             .border(
                 width = 1.dp,
-                color = glowAccent ?: borderColor,
+                color = effectiveBorderColor,
                 shape = RoundedCornerShape(cornerRadius)
             ),
         shape = RoundedCornerShape(cornerRadius),
         colors = CardDefaults.cardColors(
-            containerColor = SlateCard
+            containerColor = effectiveContainerColor
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -40,4 +42,5 @@ fun EdithHudCard(
         )
     }
 }
+
 

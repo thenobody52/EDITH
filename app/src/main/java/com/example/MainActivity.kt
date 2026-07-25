@@ -76,14 +76,14 @@ fun EdithAppContent(viewModel: MainViewModel) {
                 }
             )
         },
-        containerColor = CyberObsidian,
+        containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.systemBars
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(CyberObsidian)
+                .background(MaterialTheme.colorScheme.background)
         ) {
             if (isVaultViewActive) {
                 PermissionVaultScreen(

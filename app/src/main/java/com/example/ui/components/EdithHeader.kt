@@ -32,11 +32,11 @@ fun EdithHeader(
     onVaultClick: () -> Unit
 ) {
     Surface(
-        color = SlateSurface,
-        tonalElevation = 3.dp,
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 1.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, SlateBorderSubtle)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
             modifier = Modifier
@@ -54,9 +54,9 @@ fun EdithHeader(
                     painter = painterResource(id = R.drawable.edith_app_logo_1784909888844),
                     contentDescription = "EDITH AI Logo",
                     modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .border(1.dp, AccentBlue.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                 )
 
                 Column {
@@ -64,19 +64,19 @@ fun EdithHeader(
                         Text(
                             text = "EDITH AI OS",
                             style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Surface(
-                            color = AccentBlue.copy(alpha = 0.15f),
+                            color = MaterialTheme.colorScheme.primaryContainer,
                             shape = RoundedCornerShape(4.dp)
                         ) {
                             Text(
                                 text = "PRO",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = AccentBlue,
+                                color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold
@@ -88,13 +88,13 @@ fun EdithHeader(
                             modifier = Modifier
                                 .size(6.dp)
                                 .clip(CircleShape)
-                                .background(StatusSuccess)
+                                .background(MaterialTheme.colorScheme.tertiary)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "Online • FRAZIYM TECH & AI",
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 11.sp
                         )
                     }
@@ -109,8 +109,8 @@ fun EdithHeader(
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .background(SlateCard)
-                        .border(1.dp, SlateBorder, RoundedCornerShape(20.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
                         .clickable { onModelSelectorClick() }
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                         .testTag("model_selector_pill"),
@@ -119,14 +119,14 @@ fun EdithHeader(
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
                         contentDescription = "Model",
-                        tint = AccentCyan,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = selectedModel?.name ?: "Select Model",
                         style = MaterialTheme.typography.labelMedium,
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 12.sp
                     )
@@ -134,7 +134,7 @@ fun EdithHeader(
                     Icon(
                         imageVector = Icons.Default.ArrowDropDown,
                         contentDescription = "Expand",
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -144,14 +144,14 @@ fun EdithHeader(
                     modifier = Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(SlateCard)
-                        .border(1.dp, SlateBorder, CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                         .testTag("vault_button")
                 ) {
                     Icon(
                         imageVector = Icons.Default.Security,
                         contentDescription = "Permission Vault",
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
                 }

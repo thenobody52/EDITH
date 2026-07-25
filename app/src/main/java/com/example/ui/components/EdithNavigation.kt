@@ -48,15 +48,15 @@ fun EdithBottomNavigation(
     )
 
     Surface(
-        color = SlateSurface,
-        tonalElevation = 6.dp,
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 2.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, SlateBorderSubtle)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
             .navigationBarsPadding()
     ) {
         NavigationBar(
-            containerColor = SlateSurface,
+            containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp,
             modifier = Modifier.testTag("bottom_nav_bar")
         ) {
@@ -77,13 +77,13 @@ fun EdithBottomNavigation(
                             text = screen.title,
                             fontSize = 11.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) AccentBlue else TextSecondary
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = AccentBlue,
-                        unselectedIconColor = TextSecondary,
-                        indicatorColor = AccentBlue.copy(alpha = 0.15f)
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        indicatorColor = MaterialTheme.colorScheme.primaryContainer
                     )
                 )
             }

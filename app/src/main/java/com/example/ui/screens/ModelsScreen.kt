@@ -32,17 +32,17 @@ fun ModelsScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(CyberObsidian)
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            EdithHudCard(borderColor = ElectricCyan) {
+            EdithHudCard(borderColor = MaterialTheme.colorScheme.primary) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.Tune,
                         contentDescription = "Models",
-                        tint = ElectricCyan,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(28.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -50,13 +50,13 @@ fun ModelsScreen(
                         Text(
                             text = "UNIFIED MULTI-MODEL ROUTER",
                             style = MaterialTheme.typography.titleMedium,
-                            color = CyberTextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "Routes prompts dynamically across Gemini, OpenAI, Claude, DeepSeek, Grok, and Local On-Device Core.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -67,7 +67,7 @@ fun ModelsScreen(
             Text(
                 text = "AVAILABLE AI MODELS (${models.size})",
                 style = MaterialTheme.typography.labelMedium,
-                color = ElectricCyan,
+                color = MaterialTheme.colorScheme.primary,
                 letterSpacing = 1.sp
             )
         }
@@ -75,8 +75,8 @@ fun ModelsScreen(
         items(models) { model ->
             val isSelected = selectedModel?.id == model.id
             EdithHudCard(
-                borderColor = if (isSelected) ElectricCyan else CyberBorder,
-                glowAccent = if (isSelected) ElectricCyan else null,
+                borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface,
                 cornerRadius = 10.dp,
                 modifier = Modifier.clickable { onSelectModel(model) }
             ) {
@@ -90,19 +90,19 @@ fun ModelsScreen(
                             Text(
                                 text = model.name,
                                 style = MaterialTheme.typography.titleSmall,
-                                color = CyberTextPrimary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold
                             )
                             if (isSelected) {
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Surface(
-                                    color = ElectricCyan.copy(alpha = 0.2f),
+                                    color = MaterialTheme.colorScheme.primaryContainer,
                                     shape = RoundedCornerShape(4.dp)
                                 ) {
                                     Text(
                                         text = "ACTIVE",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = ElectricCyan,
+                                        color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                         fontSize = 8.sp,
                                         fontWeight = FontWeight.Bold
@@ -112,35 +112,35 @@ fun ModelsScreen(
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Provider: ${model.provider} • Alias: ${model.modelAlias}",
+                            text = "Provider: ${model.provider.name} • Alias: ${model.modelAlias}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Surface(color = CyberSurface, shape = RoundedCornerShape(4.dp)) {
+                            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(4.dp)) {
                                 Text(
                                     text = "Ctx: ${model.contextWindowTokens / 1000}k",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = ElectricCyan,
+                                    color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     fontSize = 9.sp
                                 )
                             }
-                            Surface(color = CyberSurface, shape = RoundedCornerShape(4.dp)) {
+                            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(4.dp)) {
                                 Text(
                                     text = "Tier: ${model.tier}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MatrixGreen,
+                                    color = MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     fontSize = 9.sp
                                 )
                             }
-                            Surface(color = CyberSurface, shape = RoundedCornerShape(4.dp)) {
+                            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(4.dp)) {
                                 Text(
                                     text = "Lat: ${model.averageLatencyMs}ms",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = CyberAmber,
+                                    color = MaterialTheme.colorScheme.secondary,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     fontSize = 9.sp
                                 )
@@ -152,8 +152,8 @@ fun ModelsScreen(
                         selected = isSelected,
                         onClick = { onSelectModel(model) },
                         colors = RadioButtonDefaults.colors(
-                            selectedColor = ElectricCyan,
-                            unselectedColor = CyberTextSecondary
+                            selectedColor = MaterialTheme.colorScheme.primary,
+                            unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
                         modifier = Modifier.testTag("model_radio_${model.id}")
                     )
