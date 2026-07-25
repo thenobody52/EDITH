@@ -76,7 +76,7 @@ class ModelRouter {
         customApiKey: String? = null
     ): ModelResponse = withContext(Dispatchers.IO) {
         val startTime = System.currentTimeMillis()
-        val apiKeyToUse = customApiKey?.ifBlank { null } ?: BuildConfig.GEMINI_API_KEY
+        val apiKeyToUse = customApiKey.orEmpty()
 
         return@withContext when (model.provider) {
             ModelProvider.GEMINI -> callGeminiApi(model, systemInstruction, userPrompt, apiKeyToUse, startTime)
@@ -98,7 +98,7 @@ class ModelRouter {
     ): ModelResponse {
         if (apiKey.isBlank()) {
             return ModelResponse(
-                text = "⚠️ No Gemini API Key configured.\n\nPlease enter your real Gemini API Key in System Settings (or set GEMINI_API_KEY in AI Studio Secrets) to communicate directly with Google Gemini cloud servers.",
+                text = "⚠️ No Gemini API Key configured.\n\nPlease enter your Gemini API Key in Settings (saved securely via DataStore) to communicate directly with Google Gemini cloud servers.",
                 modelUsed = model.name,
                 promptTokens = userPrompt.length / 4,
                 completionTokens = 0,

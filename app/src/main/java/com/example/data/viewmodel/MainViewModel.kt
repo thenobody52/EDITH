@@ -13,6 +13,7 @@ import com.example.core.router.ModelRouter
 import com.example.data.db.EdithDatabase
 import com.example.data.model.*
 import com.example.data.repository.EdithRepository
+import com.example.data.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -44,7 +45,7 @@ data class EdithSystemMetrics(
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val prefs = application.getSharedPreferences("edith_settings", Context.MODE_PRIVATE)
+    private val userPreferencesRepository = UserPreferencesRepository(application)
 
     private val db = EdithDatabase.getDatabase(application)
     private val repository = EdithRepository(db)
@@ -56,8 +57,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val contextEngine = ContextEngine()
     val executionEngine = ExecutionEngine()
 
-    private val _userApiKey = MutableStateFlow(prefs.getString("custom_api_key", "") ?: "")
-    val userApiKey: StateFlow<String> = _userApiKey.asStateFlow()
+    val userApiKey: StateFlow<String> = userPreferencesRepository.geminiApiKeyFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
 
     private val _apiKeyTestResult = MutableStateFlow<Pair<Boolean, String>?>(null)
     val apiKeyTestResult: StateFlow<Pair<Boolean, String>?> = _apiKeyTestResult.asStateFlow()
@@ -123,15 +124,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun saveApiKey(key: String) {
         val trimmed = key.trim()
-        prefs.edit().putString("custom_api_key", trimmed).apply()
-        _userApiKey.value = trimmed
-        _apiKeyTestResult.value = null
+        viewModelScope.launch {
+            userPreferencesRepository.saveGeminiApiKey(trimmed)
+            _apiKeyTestResult.value = null
+        }
     }
 
     fun clearApiKey() {
-        prefs.edit().remove("custom_api_key").apply()
-        _userApiKey.value = ""
-        _apiKeyTestResult.value = null
+        viewModelScope.launch {
+            userPreferencesRepository.clearGeminiApiKey()
+            _apiKeyTestResult.value = null
+        }
     }
 
     fun testApiKey(keyToTest: String) {
