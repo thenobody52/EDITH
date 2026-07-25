@@ -1,6 +1,6 @@
 {
   "name": "EDITH AI OS",
-  "description": "Autonomous Agentic AI Operating System developed by FRAZIYM TECH & AI (Developer: Akik Farazi) featuring multi-model routing, modular capability plugins, and real Gemini API integration.",
+  "description": "Autonomous Agentic AI Operating System developed by FRAZIYM TECH & AI. Software & Personal IP of Founder & CTO Akik Faraji.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

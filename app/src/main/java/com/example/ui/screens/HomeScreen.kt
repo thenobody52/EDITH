@@ -87,7 +87,7 @@ fun HomeScreen(
                             modifier = Modifier.border(1.dp, AccentBlue.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
                         ) {
                             Text(
-                                text = "FRAZIYM TECH & AI • DEV: AKIK FARAZI",
+                                text = "FRAZIYM TECH & AI • FOUNDER & CTO: AKIK FARAJI",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = AccentBlue,
                                 fontWeight = FontWeight.Bold,

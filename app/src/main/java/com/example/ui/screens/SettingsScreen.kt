@@ -96,7 +96,7 @@ fun SettingsScreen(
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "Lead Developer: AKIK FARAZI",
+                                text = "Founder & CTO: AKIK FARAJI (Personal IP)",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary,
                                 fontSize = 12.sp
@@ -109,7 +109,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = "Autonomous AI Agentic Operating System equipped with real multi-model routing, modular capability sandbox, knowledge graph memory, and live Gemini API cloud integration.",
+                        text = "Autonomous AI Agentic Operating System equipped with real multi-model routing, modular capability sandbox, knowledge graph memory, and live Gemini API cloud integration. Software Copyright © 2026 Akik Faraji.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextMuted,
                         fontSize = 12.sp

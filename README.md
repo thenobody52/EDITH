@@ -2,7 +2,9 @@
 
 # ⚡ EDITH AI OS ⚡
 
-**Next-Generation Agentic AI Operating System for Android**
+**Autonomous Agentic AI Operating System for Android**
+
+*Developed by **FRAZIYM TECH & AI** • Software & Personal IP of Founder & CTO **Akik Faraji***
 
 *Multi-Model AI Routing • Modular Capability Plugins • Workflow Skill Engine • Memory Knowledge Graph • Cybernetic Permission Vault*
 
@@ -201,9 +203,11 @@ Explore detailed developer guides in the `docs/` folder:
 
 ---
 
-## 📜 License
+## 📜 License & Copyright
 
-EDITH AI OS is licensed under the [MIT License](LICENSE).
+EDITH AI OS is developed by **FRAZIYM TECH & AI**.
+Software Copyright & Personal IP © 2026 **Akik Faraji** (Founder & CTO, FRAZIYM TECH & AI).
+Licensed under the [MIT License](LICENSE).
 
 ---
 

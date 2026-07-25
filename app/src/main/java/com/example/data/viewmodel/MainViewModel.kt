@@ -107,7 +107,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _chatMessages.value = listOf(
                 ChatMessage(
                     sender = "EDITH",
-                    text = "Greeting, Commander. EDITH AI OS initialized (FRAZIYM TECH & AI • Dev: Akik Farazi). All modules connected: Real Gemini API Bridge, Multi-Model Router, Capability Sandbox, Skill Engine, Knowledge Graph, and Permission Vault. How may I assist you today?"
+                    text = "Greeting, Commander. EDITH AI OS initialized (FRAZIYM TECH & AI • Founder & CTO: Akik Faraji). All modules connected: Real Gemini API Bridge, Multi-Model Router, Capability Sandbox, Skill Engine, Knowledge Graph, and Permission Vault. How may I assist you today?"
                 )
             )
         }
@@ -168,7 +168,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
 
             val memoryContext = memoryEngine.buildSystemMemoryContext(memoryNodes.value)
-            val systemPrompt = "You are EDITH AI OS developed by FRAZIYM TECH & AI (Developer: Akik Farazi), an intelligent agentic AI Operating System for Android. Memory context: $memoryContext"
+            val systemPrompt = "You are EDITH AI OS developed by FRAZIYM TECH & AI (Founder & CTO: Akik Faraji). Personal IP of Akik Faraji. Memory context: $memoryContext"
 
             val keyToUse = apiKeyOverride?.ifBlank { null } ?: userApiKey.value
 
