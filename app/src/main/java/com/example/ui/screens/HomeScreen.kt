@@ -53,9 +53,9 @@ fun HomeScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(170.dp)
-                    .border(1.dp, SlateBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp)
+                    .height(180.dp)
+                    .border(1.dp, SlateBorder, RoundedCornerShape(18.dp)),
+                shape = RoundedCornerShape(18.dp)
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     Image(
@@ -71,7 +71,7 @@ fun HomeScreen(
                                 Brush.verticalGradient(
                                     colors = listOf(
                                         Color.Transparent,
-                                        SlateDarkBackground.copy(alpha = 0.90f)
+                                        SlateDarkBackground.copy(alpha = 0.95f)
                                     )
                                 )
                             )
@@ -86,27 +86,39 @@ fun HomeScreen(
                             shape = RoundedCornerShape(20.dp),
                             modifier = Modifier.border(1.dp, AccentBlue.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
                         ) {
-                            Text(
-                                text = "FRAZIYM TECH & AI • FOUNDER & CTO: AKIK FARAJI",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = AccentBlue,
-                                fontWeight = FontWeight.Bold,
+                            Row(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                fontSize = 10.sp
-                            )
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Verified,
+                                    contentDescription = "Verified",
+                                    tint = AccentBlue,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "FRAZIYM TECH & AI • FOUNDER & CTO: AKIK FARAJI",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = AccentBlue,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 10.sp
+                                )
+                            }
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "EDITH AI Assistant OS",
+                            text = "EDITH Agentic AI OS",
                             style = MaterialTheme.typography.titleLarge,
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp
+                            fontSize = 22.sp
                         )
                         Text(
-                            text = "Autonomous reasoning, live Gemini API bridge, and agentic workflows.",
+                            text = "Multi-model reasoning, live Gemini bridge, capability plugins & knowledge graph.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
+                            color = TextSecondary,
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -115,12 +127,32 @@ fun HomeScreen(
 
         // Metrics Grid
         item {
-            Text(
-                text = "System Telemetry",
-                style = MaterialTheme.typography.titleSmall,
-                color = TextPrimary,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "SYSTEM TELEMETRY",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = AccentCyan,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
+                Surface(
+                    color = StatusSuccess.copy(alpha = 0.15f),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = "Realtime Active",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = StatusSuccess,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -153,10 +185,11 @@ fun HomeScreen(
         // Quick Actions Launcher
         item {
             Text(
-                text = "Quick Actions",
-                style = MaterialTheme.typography.titleSmall,
-                color = TextPrimary,
-                fontWeight = FontWeight.Bold
+                text = "QUICK ACTIONS",
+                style = MaterialTheme.typography.labelSmall,
+                color = AccentCyan,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(
@@ -179,7 +212,7 @@ fun HomeScreen(
                 )
                 QuickLauncherButton(
                     modifier = Modifier.weight(1f),
-                    title = "Skills",
+                    title = "Skills Engine",
                     icon = Icons.Default.Psychology,
                     accent = StatusSuccess,
                     onClick = onNavigateToSkills
@@ -210,7 +243,8 @@ fun HomeScreen(
                             style = MaterialTheme.typography.labelSmall,
                             color = TextMuted,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp
+                            fontSize = 10.sp,
+                            letterSpacing = 0.5.sp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
@@ -223,12 +257,12 @@ fun HomeScreen(
                     Button(
                         onClick = onNavigateToPlanner,
                         colors = ButtonDefaults.buttonColors(containerColor = SlateSurface),
-                        modifier = Modifier.border(1.dp, AccentBlue, RoundedCornerShape(8.dp))
+                        modifier = Modifier.border(1.dp, AccentBlue, RoundedCornerShape(10.dp))
                     ) {
                         Text(
                             text = if (activePlan != null) "View Plan" else "Create Plan",
                             color = AccentBlue,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight.SemiBold,
                             fontSize = 12.sp
                         )
                     }
@@ -247,10 +281,11 @@ fun HomeScreen(
         // System Logs Stream Preview
         item {
             Text(
-                text = "Recent Execution Activity",
-                style = MaterialTheme.typography.titleSmall,
-                color = TextPrimary,
-                fontWeight = FontWeight.Bold
+                text = "RECENT EXECUTION ACTIVITY",
+                style = MaterialTheme.typography.labelSmall,
+                color = AccentCyan,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -258,7 +293,7 @@ fun HomeScreen(
         items(latestLogs.take(4)) { log ->
             EdithHudCard(
                 modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 10.dp
+                cornerRadius = 12.dp
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -282,7 +317,7 @@ fun HomeScreen(
                             text = "[${log.level}] ${log.title}",
                             style = MaterialTheme.typography.labelMedium,
                             color = TextPrimary,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = log.message,
@@ -308,7 +343,7 @@ fun MetricCard(
     EdithHudCard(
         modifier = modifier,
         borderColor = SlateBorder,
-        cornerRadius = 12.dp
+        cornerRadius = 14.dp
     ) {
         Column(horizontalAlignment = Alignment.Start) {
             Box(
@@ -337,8 +372,8 @@ fun QuickLauncherButton(
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .border(1.dp, SlateBorder, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .border(1.dp, SlateBorder, RoundedCornerShape(14.dp))
             .clickable { onClick() },
         color = SlateCard
     ) {
@@ -356,8 +391,9 @@ fun QuickLauncherButton(
                 Icon(imageVector = icon, contentDescription = title, tint = accent, modifier = Modifier.size(20.dp))
             }
             Spacer(modifier = Modifier.height(6.dp))
-            Text(text = title, style = MaterialTheme.typography.labelSmall, color = TextPrimary, fontWeight = FontWeight.Medium, fontSize = 11.sp)
+            Text(text = title, style = MaterialTheme.typography.labelSmall, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
         }
     }
 }
+
 

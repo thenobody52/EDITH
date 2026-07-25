@@ -1,6 +1,9 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -44,39 +47,48 @@ fun EdithBottomNavigation(
         EdithNavigationScreen.SKILLS
     )
 
-    NavigationBar(
-        containerColor = SlateSurface,
-        tonalElevation = 4.dp,
+    Surface(
+        color = SlateSurface,
+        tonalElevation = 6.dp,
         modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, SlateBorderSubtle)
             .navigationBarsPadding()
-            .testTag("bottom_nav_bar")
     ) {
-        primaryTabs.forEach { screen ->
-            val isSelected = currentScreen == screen
-            NavigationBarItem(
-                selected = isSelected,
-                onClick = { onScreenSelect(screen) },
-                icon = {
-                    Icon(
-                        imageVector = if (isSelected) screen.iconFilled else screen.iconOutlined,
-                        contentDescription = screen.title
+        NavigationBar(
+            containerColor = SlateSurface,
+            tonalElevation = 0.dp,
+            modifier = Modifier.testTag("bottom_nav_bar")
+        ) {
+            primaryTabs.forEach { screen ->
+                val isSelected = currentScreen == screen
+                NavigationBarItem(
+                    selected = isSelected,
+                    onClick = { onScreenSelect(screen) },
+                    icon = {
+                        Icon(
+                            imageVector = if (isSelected) screen.iconFilled else screen.iconOutlined,
+                            contentDescription = screen.title,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = screen.title,
+                            fontSize = 11.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSelected) AccentBlue else TextSecondary
+                        )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = AccentBlue,
+                        unselectedIconColor = TextSecondary,
+                        indicatorColor = AccentBlue.copy(alpha = 0.15f)
                     )
-                },
-                label = {
-                    Text(
-                        text = screen.title,
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (isSelected) AccentBlue else TextSecondary
-                    )
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = AccentBlue,
-                    unselectedIconColor = TextSecondary,
-                    indicatorColor = AccentBlue.copy(alpha = 0.15f)
                 )
-            )
+            }
         }
     }
 }
+
 

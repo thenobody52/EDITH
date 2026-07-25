@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,9 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.model.AiModel
 import com.example.data.viewmodel.ChatMessage
 import com.example.ui.theme.*
@@ -36,7 +39,8 @@ fun ChatScreen(
         "Audit repository architecture",
         "Generate a Room entity",
         "Analyze code complexity",
-        "Explain EDITH capabilities"
+        "Explain EDITH capabilities",
+        "Test Gemini API bridge"
     )
 
     Column(
@@ -67,17 +71,25 @@ fun ChatScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "AI Companion • ${selectedModel?.name ?: "No Model Selected"}",
+                        text = "Real Gemini Bridge • ${selectedModel?.name ?: "Default Gemini"}",
                         style = MaterialTheme.typography.labelSmall,
                         color = TextPrimary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                Surface(
+                    color = AccentBlue.copy(alpha = 0.15f),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = selectedModel?.provider?.name ?: "Active",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = AccentBlue,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
-                Text(
-                    text = "${selectedModel?.provider ?: "Ready"}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
-                )
             }
         }
 
@@ -87,14 +99,27 @@ fun ChatScreen(
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             items(messages) { msg ->
                 val isUser = msg.sender == "USER"
-                Column(
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = if (isUser) Alignment.End else Alignment.Start
+                    horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
+                    verticalAlignment = Alignment.Top
                 ) {
+                    if (!isUser) {
+                        Image(
+                            painter = painterResource(id = R.drawable.edith_app_logo_1784909888844),
+                            contentDescription = "EDITH AI",
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .border(1.dp, AccentBlue, CircleShape)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+
                     Surface(
                         color = if (isUser) AccentBlue else SlateCard,
                         shape = RoundedCornerShape(
@@ -104,7 +129,7 @@ fun ChatScreen(
                             bottomEnd = if (isUser) 4.dp else 16.dp
                         ),
                         modifier = Modifier
-                            .widthIn(max = 320.dp)
+                            .widthIn(max = 300.dp)
                             .border(
                                 1.dp,
                                 if (isUser) AccentBlueDark else SlateBorder,
@@ -123,38 +148,73 @@ fun ChatScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = if (isUser) "YOU" else "EDITH AI",
+                                    text = if (isUser) "YOU" else "EDITH AI OS",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (isUser) TextPrimary.copy(alpha = 0.9f) else AccentBlue,
+                                    color = if (isUser) TextPrimary else AccentCyan,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp
                                 )
                                 if (!isUser && msg.modelUsed != null) {
-                                    Text(
-                                        text = msg.modelUsed,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = TextSecondary,
-                                        fontSize = 10.sp
-                                    )
+                                    Surface(
+                                        color = SlateDarkBackground.copy(alpha = 0.5f),
+                                        shape = RoundedCornerShape(4.dp)
+                                    ) {
+                                        Text(
+                                            text = msg.modelUsed,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = TextSecondary,
+                                            fontSize = 9.sp,
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                        )
+                                    }
                                 }
                             }
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = msg.text,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                lineHeight = 20.sp
                             )
                             if (!isUser && msg.reasoning != null) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 HorizontalDivider(color = SlateBorder)
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = msg.reasoning,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = StatusSuccess,
-                                    fontSize = 11.sp
-                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Default.Psychology,
+                                        contentDescription = "Reasoning",
+                                        tint = StatusSuccess,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = msg.reasoning,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = StatusSuccess,
+                                        fontSize = 11.sp
+                                    )
+                                }
                             }
+                        }
+                    }
+
+                    if (isUser) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(AccentIndigo)
+                                .border(1.dp, TextPrimary.copy(alpha = 0.3f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = "User",
+                                tint = TextPrimary,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }
@@ -176,13 +236,25 @@ fun ChatScreen(
                         .border(1.dp, SlateBorder, RoundedCornerShape(16.dp))
                         .clickable { onSendMessage(prompt) }
                 ) {
-                    Text(
-                        text = prompt,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TextPrimary,
+                    Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        fontSize = 12.sp
-                    )
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AutoAwesome,
+                            contentDescription = null,
+                            tint = AccentCyan,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = prompt,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextPrimary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                 }
             }
         }
@@ -205,7 +277,7 @@ fun ChatScreen(
                 OutlinedTextField(
                     value = inputText,
                     onValueChange = { inputText = it },
-                    placeholder = { Text("Ask EDITH anything...", color = TextMuted) },
+                    placeholder = { Text("Ask EDITH AI OS...", color = TextMuted) },
                     modifier = Modifier
                         .weight(1f)
                         .testTag("chat_input_field"),
@@ -217,7 +289,7 @@ fun ChatScreen(
                         focusedTextColor = TextPrimary,
                         unfocusedTextColor = TextPrimary
                     ),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(14.dp)
                 )
 
                 IconButton(
@@ -236,11 +308,13 @@ fun ChatScreen(
                     Icon(
                         imageVector = Icons.Default.Send,
                         contentDescription = "Send",
-                        tint = TextPrimary
+                        tint = TextPrimary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
         }
     }
 }
+
 

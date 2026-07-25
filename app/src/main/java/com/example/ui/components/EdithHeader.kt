@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,14 +15,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.model.AiModel
 import com.example.data.viewmodel.EdithSystemMetrics
 import com.example.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EdithHeader(
     selectedModel: AiModel?,
@@ -31,7 +33,7 @@ fun EdithHeader(
 ) {
     Surface(
         color = SlateSurface,
-        tonalElevation = 2.dp,
+        tonalElevation = 3.dp,
         modifier = Modifier
             .fillMaxWidth()
             .border(1.dp, SlateBorderSubtle)
@@ -48,30 +50,39 @@ fun EdithHeader(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Box(
+                Image(
+                    painter = painterResource(id = R.drawable.edith_app_logo_1784909888844),
+                    contentDescription = "EDITH AI Logo",
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(38.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(AccentBlue.copy(alpha = 0.15f))
-                        .border(1.dp, AccentBlue.copy(alpha = 0.3f), RoundedCornerShape(10.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.SmartToy,
-                        contentDescription = "EDITH AI Core",
-                        tint = AccentBlue,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                        .border(1.dp, AccentBlue.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
+                )
 
                 Column {
-                    Text(
-                        text = "EDITH Assistant",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 15.sp
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "EDITH AI OS",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Surface(
+                            color = AccentBlue.copy(alpha = 0.15f),
+                            shape = RoundedCornerShape(4.dp)
+                        ) {
+                            Text(
+                                text = "PRO",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = AccentBlue,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
@@ -81,7 +92,7 @@ fun EdithHeader(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Active • ${systemMetrics.averageLatencyMs}ms",
+                            text = "Online • FRAZIYM TECH & AI",
                             style = MaterialTheme.typography.labelSmall,
                             color = TextSecondary,
                             fontSize = 11.sp
@@ -108,7 +119,7 @@ fun EdithHeader(
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
                         contentDescription = "Model",
-                        tint = AccentBlue,
+                        tint = AccentCyan,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -116,7 +127,7 @@ fun EdithHeader(
                         text = selectedModel?.name ?: "Select Model",
                         style = MaterialTheme.typography.labelMedium,
                         color = TextPrimary,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 12.sp
                     )
                     Spacer(modifier = Modifier.width(2.dp))
@@ -148,4 +159,5 @@ fun EdithHeader(
         }
     }
 }
+
 
