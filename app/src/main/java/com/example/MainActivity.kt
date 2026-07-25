@@ -55,6 +55,9 @@ fun EdithAppContent(viewModel: MainViewModel) {
     val isExecutingPlan by viewModel.isExecutingPlan.collectAsStateWithLifecycle()
     val systemMetrics by viewModel.systemMetrics.collectAsStateWithLifecycle()
 
+    val userApiKey by viewModel.userApiKey.collectAsStateWithLifecycle()
+    val apiKeyTestResult by viewModel.apiKeyTestResult.collectAsStateWithLifecycle()
+
     Scaffold(
         topBar = {
             EdithHeader(
@@ -143,7 +146,13 @@ fun EdithAppContent(viewModel: MainViewModel) {
                         selectedModel = selectedModel,
                         onSelectModel = { model -> viewModel.selectModel(model) }
                     )
-                    EdithNavigationScreen.SETTINGS -> SettingsScreen()
+                    EdithNavigationScreen.SETTINGS -> SettingsScreen(
+                        userApiKey = userApiKey,
+                        apiKeyTestResult = apiKeyTestResult,
+                        onSaveApiKey = { key -> viewModel.saveApiKey(key) },
+                        onClearApiKey = { viewModel.clearApiKey() },
+                        onTestApiKey = { key -> viewModel.testApiKey(key) }
+                    )
                 }
             }
         }

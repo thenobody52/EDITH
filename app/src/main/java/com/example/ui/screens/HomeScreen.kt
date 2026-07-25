@@ -87,7 +87,7 @@ fun HomeScreen(
                             modifier = Modifier.border(1.dp, AccentBlue.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
                         ) {
                             Text(
-                                text = "ENTERPRISE AGENTIC ENGINE v3.1",
+                                text = "FRAZIYM TECH & AI • DEV: AKIK FARAZI",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = AccentBlue,
                                 fontWeight = FontWeight.Bold,
@@ -97,14 +97,14 @@ fun HomeScreen(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "EDITH AI Assistant",
+                            text = "EDITH AI Assistant OS",
                             style = MaterialTheme.typography.titleLarge,
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 20.sp
                         )
                         Text(
-                            text = "Autonomous reasoning, multi-model routing, and tool capabilities.",
+                            text = "Autonomous reasoning, live Gemini API bridge, and agentic workflows.",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )

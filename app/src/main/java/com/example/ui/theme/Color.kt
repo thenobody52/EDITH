@@ -12,6 +12,8 @@ val SlateBorderSubtle = Color(0xFF27354A)  // Subtle divider
 // Professional Accent Tokens
 val AccentBlue = Color(0xFF3B82F6)        // Professional Blue
 val AccentBlueDark = Color(0xFF2563EB)    // Deep Blue
+val AccentLightBlue = Color(0xFF60A5FA)   // Slate Light Blue
+val AccentCyan = Color(0xFF06B6D4)        // Cyan Token
 val AccentIndigo = Color(0xFF6366F1)      // Slate Indigo
 val StatusSuccess = Color(0xFF10B981)     // Emerald Green
 val StatusWarning = Color(0xFFF59E0B)     // Professional Amber

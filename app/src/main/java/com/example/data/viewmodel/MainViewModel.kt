@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+import android.content.Context
+import com.example.BuildConfig
+
 data class ChatMessage(
     val id: String = UUID.randomUUID().toString(),
     val sender: String, // "USER" or "EDITH"
@@ -41,6 +44,8 @@ data class EdithSystemMetrics(
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val prefs = application.getSharedPreferences("edith_settings", Context.MODE_PRIVATE)
+
     private val db = EdithDatabase.getDatabase(application)
     private val repository = EdithRepository(db)
 
@@ -50,6 +55,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val memoryEngine = MemoryEngine()
     val contextEngine = ContextEngine()
     val executionEngine = ExecutionEngine()
+
+    private val _userApiKey = MutableStateFlow(prefs.getString("custom_api_key", "") ?: "")
+    val userApiKey: StateFlow<String> = _userApiKey.asStateFlow()
+
+    private val _apiKeyTestResult = MutableStateFlow<Pair<Boolean, String>?>(null)
+    val apiKeyTestResult: StateFlow<Pair<Boolean, String>?> = _apiKeyTestResult.asStateFlow()
 
     val models: StateFlow<List<AiModel>> = repository.allModels
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -96,7 +107,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _chatMessages.value = listOf(
                 ChatMessage(
                     sender = "EDITH",
-                    text = "Greeting, Commander. EDITH AI OS initialized. All modules connected: Unified Model Router, Modular Capability Sandbox, Multi-Step Skill Workflows, Knowledge Graph, and Permission Vault. How may I assist you today?"
+                    text = "Greeting, Commander. EDITH AI OS initialized (FRAZIYM TECH & AI • Dev: Akik Farazi). All modules connected: Real Gemini API Bridge, Multi-Model Router, Capability Sandbox, Skill Engine, Knowledge Graph, and Permission Vault. How may I assist you today?"
                 )
             )
         }
@@ -107,6 +118,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     _selectedModel.value = list.firstOrNull { it.id == "model_gemini_flash" } ?: list.first()
                 }
             }
+        }
+    }
+
+    fun saveApiKey(key: String) {
+        val trimmed = key.trim()
+        prefs.edit().putString("custom_api_key", trimmed).apply()
+        _userApiKey.value = trimmed
+        _apiKeyTestResult.value = null
+    }
+
+    fun clearApiKey() {
+        prefs.edit().remove("custom_api_key").apply()
+        _userApiKey.value = ""
+        _apiKeyTestResult.value = null
+    }
+
+    fun testApiKey(keyToTest: String) {
+        viewModelScope.launch {
+            _apiKeyTestResult.value = null
+            val key = keyToTest.ifBlank { userApiKey.value }
+            val result = modelRouter.testGeminiApiKey(key)
+            _apiKeyTestResult.value = result
         }
     }
 
@@ -135,13 +168,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
 
             val memoryContext = memoryEngine.buildSystemMemoryContext(memoryNodes.value)
-            val systemPrompt = "You are EDITH AI OS, an intelligent agentic AI Operating System for Android. Memory context: $memoryContext"
+            val systemPrompt = "You are EDITH AI OS developed by FRAZIYM TECH & AI (Developer: Akik Farazi), an intelligent agentic AI Operating System for Android. Memory context: $memoryContext"
+
+            val keyToUse = apiKeyOverride?.ifBlank { null } ?: userApiKey.value
 
             val response: ModelResponse = modelRouter.executePrompt(
                 model = currentModel,
                 systemInstruction = systemPrompt,
                 userPrompt = userText,
-                customApiKey = apiKeyOverride
+                customApiKey = keyToUse
             )
 
             val edithMsg = ChatMessage(
@@ -156,22 +191,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             repository.addExecutionLog(
                 executionEngine.createLog(
                     taskId = taskId,
-                    level = LogLevel.RESULT,
-                    title = "Model Execution Success",
-                    message = "Executed via ${response.modelUsed}. Tokens: ${response.promptTokens + response.completionTokens}",
+                    level = if (response.isSuccessful) LogLevel.RESULT else LogLevel.ERROR,
+                    title = if (response.isSuccessful) "Model Execution Success" else "Model Execution Failed",
+                    message = if (response.isSuccessful) "Executed via ${response.modelUsed}. Tokens: ${response.promptTokens + response.completionTokens}" else (response.errorMessage ?: "Execution failed"),
                     modelId = currentModel.id,
                     tokens = response.promptTokens + response.completionTokens,
                     durationMs = response.latencyMs
                 )
             )
 
-            _systemMetrics.update { metrics ->
-                metrics.copy(
-                    totalRequests = metrics.totalRequests + 1,
-                    totalTokensUsed = metrics.totalTokensUsed + response.promptTokens + response.completionTokens,
-                    totalCostUSD = metrics.totalCostUSD + response.estimatedCostUSD,
-                    averageLatencyMs = (metrics.averageLatencyMs + response.latencyMs) / 2
-                )
+            if (response.isSuccessful) {
+                _systemMetrics.update { metrics ->
+                    metrics.copy(
+                        totalRequests = metrics.totalRequests + 1,
+                        totalTokensUsed = metrics.totalTokensUsed + response.promptTokens + response.completionTokens,
+                        totalCostUSD = metrics.totalCostUSD + response.estimatedCostUSD,
+                        averageLatencyMs = (metrics.averageLatencyMs + response.latencyMs) / 2
+                    )
+                }
             }
         }
     }

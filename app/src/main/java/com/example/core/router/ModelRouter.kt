@@ -33,6 +33,42 @@ class ModelRouter {
         .writeTimeout(30, TimeUnit.SECONDS)
         .build()
 
+    suspend fun testGeminiApiKey(apiKey: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        if (apiKey.isBlank()) {
+            return@withContext Pair(false, "API Key is empty. Please enter a valid key.")
+        }
+        val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=$apiKey"
+        val payload = JSONObject().apply {
+            put("contents", JSONArray().put(JSONObject().apply {
+                put("parts", JSONArray().put(JSONObject().apply {
+                    put("text", "Ping test")
+                }))
+            }))
+        }
+        return@withContext try {
+            val request = Request.Builder()
+                .url(endpoint)
+                .post(payload.toString().toRequestBody("application/json".toMediaType()))
+                .build()
+
+            val response = client.newCall(request).execute()
+            val responseBodyStr = response.body?.string() ?: ""
+
+            if (response.isSuccessful) {
+                Pair(true, "Connection successful! Gemini API Key is active.")
+            } else {
+                val errorMsg = try {
+                    JSONObject(responseBodyStr).optJSONObject("error")?.optString("message") ?: "HTTP ${response.code}"
+                } catch (e: Exception) {
+                    "HTTP ${response.code}: $responseBodyStr"
+                }
+                Pair(false, "API Key Error: $errorMsg")
+            }
+        } catch (e: Exception) {
+            Pair(false, "Network Error: ${e.localizedMessage}")
+        }
+    }
+
     suspend fun executePrompt(
         model: AiModel,
         systemInstruction: String,
@@ -60,6 +96,19 @@ class ModelRouter {
         apiKey: String,
         startTime: Long
     ): ModelResponse {
+        if (apiKey.isBlank()) {
+            return ModelResponse(
+                text = "⚠️ No Gemini API Key configured.\n\nPlease enter your real Gemini API Key in System Settings (or set GEMINI_API_KEY in AI Studio Secrets) to communicate directly with Google Gemini cloud servers.",
+                modelUsed = model.name,
+                promptTokens = userPrompt.length / 4,
+                completionTokens = 0,
+                estimatedCostUSD = 0.0,
+                latencyMs = System.currentTimeMillis() - startTime,
+                isSuccessful = false,
+                errorMessage = "API key is missing or blank"
+            )
+        }
+
         val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/${model.modelAlias}:generateContent?key=$apiKey"
         
         val payload = JSONObject().apply {
