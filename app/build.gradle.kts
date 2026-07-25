@@ -50,15 +50,11 @@ android {
         storePassword = "android"
         keyAlias = "androiddebugkey"
         keyPassword = "android"
-      } else {
-        val defaultDebug = signingConfigs.getByName("debug")
-        storeFile = defaultDebug.storeFile
-        storePassword = defaultDebug.storePassword
-        keyAlias = defaultDebug.keyAlias
-        keyPassword = defaultDebug.keyPassword
       }
     }
   }
+
+  val debugKeystoreFile = file("${rootDir}/debug.keystore")
 
   buildTypes {
     release {
@@ -67,7 +63,9 @@ android {
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.getByName("release")
     }
-    debug { signingConfig = signingConfigs.getByName("debugConfig") }
+    debug {
+      signingConfig = if (debugKeystoreFile.exists()) signingConfigs.getByName("debugConfig") else signingConfigs.getByName("debug")
+    }
   }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11

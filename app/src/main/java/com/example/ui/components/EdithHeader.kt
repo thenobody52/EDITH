@@ -28,6 +28,7 @@ import com.example.ui.theme.*
 fun EdithHeader(
     selectedModel: AiModel?,
     systemMetrics: EdithSystemMetrics,
+    onMenuClick: () -> Unit,
     onModelSelectorClick: () -> Unit,
     onVaultClick: () -> Unit
 ) {
@@ -42,14 +43,31 @@ fun EdithHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                IconButton(
+                    onClick = onMenuClick,
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                        .testTag("navigation_drawer_menu_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Menu,
+                        contentDescription = "Open Navigation Drawer",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
                 Image(
                     painter = painterResource(id = R.drawable.edith_app_logo_1784909888844),
                     contentDescription = "EDITH AI Logo",

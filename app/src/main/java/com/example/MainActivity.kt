@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import com.example.data.model.AiModel
 import com.example.data.viewmodel.MainViewModel
 import com.example.ui.components.EdithBottomNavigation
@@ -41,6 +42,9 @@ fun EdithAppContent(viewModel: MainViewModel) {
     var currentScreen by remember { mutableStateOf(EdithNavigationScreen.HOME) }
     var isVaultViewActive by remember { mutableStateOf(false) }
 
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val coroutineScope = rememberCoroutineScope()
+
     val models by viewModel.models.collectAsStateWithLifecycle()
     val capabilities by viewModel.capabilities.collectAsStateWithLifecycle()
     val skills by viewModel.skills.collectAsStateWithLifecycle()
@@ -58,98 +62,115 @@ fun EdithAppContent(viewModel: MainViewModel) {
     val userApiKey by viewModel.userApiKey.collectAsStateWithLifecycle()
     val apiKeyTestResult by viewModel.apiKeyTestResult.collectAsStateWithLifecycle()
 
-    Scaffold(
-        topBar = {
-            EdithHeader(
-                selectedModel = selectedModel,
-                systemMetrics = systemMetrics,
-                onModelSelectorClick = { currentScreen = EdithNavigationScreen.MODELS },
-                onVaultClick = { isVaultViewActive = !isVaultViewActive }
-            )
-        },
-        bottomBar = {
-            EdithBottomNavigation(
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            com.example.ui.components.EdithDrawerContent(
                 currentScreen = currentScreen,
                 onScreenSelect = { screen ->
                     currentScreen = screen
                     isVaultViewActive = false
+                    coroutineScope.launch { drawerState.close() }
                 }
             )
-        },
-        containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets.systemBars
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            if (isVaultViewActive) {
-                PermissionVaultScreen(
-                    permissionRules = permissionRules,
-                    onToggleApprovalPolicy = { capId, req ->
-                        viewModel.updatePermissionPolicy(capId, req)
+        }
+    ) {
+        Scaffold(
+            topBar = {
+                EdithHeader(
+                    selectedModel = selectedModel,
+                    systemMetrics = systemMetrics,
+                    onMenuClick = {
+                        coroutineScope.launch { drawerState.open() }
+                    },
+                    onModelSelectorClick = { currentScreen = EdithNavigationScreen.MODELS },
+                    onVaultClick = { isVaultViewActive = !isVaultViewActive }
+                )
+            },
+            bottomBar = {
+                EdithBottomNavigation(
+                    currentScreen = currentScreen,
+                    onScreenSelect = { screen ->
+                        currentScreen = screen
+                        isVaultViewActive = false
                     }
                 )
-            } else {
-                when (currentScreen) {
-                    EdithNavigationScreen.HOME -> HomeScreen(
-                        systemMetrics = systemMetrics,
-                        activePlan = currentPlan,
-                        latestLogs = executionLogs,
-                        onNavigateToScreen = { screen -> currentScreen = screen }
-                    )
-                    EdithNavigationScreen.CHAT -> ChatScreen(
-                        messages = chatMessages,
-                        selectedModel = selectedModel,
-                        onSendMessage = { text -> viewModel.sendChatMessage(text) }
-                    )
-                    EdithNavigationScreen.PLANNER -> PlannerScreen(
-                        currentPlan = currentPlan,
-                        isExecuting = isExecutingPlan,
-                        onCreatePlan = { title, desc -> viewModel.createGoalPlan(title, desc) },
-                        onExecutePlan = { plan -> viewModel.executeGoalPlan(plan) }
-                    )
-                    EdithNavigationScreen.CAPABILITIES -> CapabilitiesScreen(
-                        capabilities = capabilities,
-                        onToggleCapability = { id, enabled -> viewModel.toggleCapability(id, enabled) },
-                        onCreateCustomCapability = { name, cat, desc, perms ->
-                            viewModel.createCustomCapability(name, cat, desc, perms)
+            },
+            containerColor = MaterialTheme.colorScheme.background,
+            contentWindowInsets = WindowInsets.systemBars
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
+                if (isVaultViewActive) {
+                    PermissionVaultScreen(
+                        permissionRules = permissionRules,
+                        onToggleApprovalPolicy = { capId, req ->
+                            viewModel.updatePermissionPolicy(capId, req)
                         }
                     )
-                    EdithNavigationScreen.SKILLS -> SkillsScreen(
-                        skills = skills,
-                        onExecuteSkill = { skill ->
-                            viewModel.createGoalPlan("Execute Skill: ${skill.name}", skill.description)
-                            currentScreen = EdithNavigationScreen.PLANNER
-                        }
-                    )
-                    EdithNavigationScreen.MEMORY -> MemoryScreen(
-                        memoryNodes = memoryNodes,
-                        onAddMemoryNode = { title, type, content, tags ->
-                            viewModel.addMemoryNode(title, type, content, tags)
-                        }
-                    )
-                    EdithNavigationScreen.REPOSITORY -> RepositoryScreen(
-                        contextEngine = viewModel.contextEngine
-                    )
-                    EdithNavigationScreen.EXECUTION -> ExecutionScreen(
-                        logs = executionLogs,
-                        onClearLogs = { viewModel.clearExecutionLogs() }
-                    )
-                    EdithNavigationScreen.MODELS -> ModelsScreen(
-                        models = models,
-                        selectedModel = selectedModel,
-                        onSelectModel = { model -> viewModel.selectModel(model) }
-                    )
-                    EdithNavigationScreen.SETTINGS -> SettingsScreen(
-                        userApiKey = userApiKey,
-                        apiKeyTestResult = apiKeyTestResult,
-                        onSaveApiKey = { key -> viewModel.saveApiKey(key) },
-                        onClearApiKey = { viewModel.clearApiKey() },
-                        onTestApiKey = { key -> viewModel.testApiKey(key) }
-                    )
+                } else {
+                    when (currentScreen) {
+                        EdithNavigationScreen.HOME -> HomeScreen(
+                            systemMetrics = systemMetrics,
+                            activePlan = currentPlan,
+                            latestLogs = executionLogs,
+                            onNavigateToScreen = { screen -> currentScreen = screen }
+                        )
+                        EdithNavigationScreen.CHAT -> ChatScreen(
+                            messages = chatMessages,
+                            selectedModel = selectedModel,
+                            onSendMessage = { text -> viewModel.sendChatMessage(text) }
+                        )
+                        EdithNavigationScreen.PLANNER -> PlannerScreen(
+                            currentPlan = currentPlan,
+                            isExecuting = isExecutingPlan,
+                            onCreatePlan = { title, desc -> viewModel.createGoalPlan(title, desc) },
+                            onExecutePlan = { plan -> viewModel.executeGoalPlan(plan) }
+                        )
+                        EdithNavigationScreen.CAPABILITIES -> CapabilitiesScreen(
+                            capabilities = capabilities,
+                            onToggleCapability = { id, enabled -> viewModel.toggleCapability(id, enabled) },
+                            onCreateCustomCapability = { name, cat, desc, perms ->
+                                viewModel.createCustomCapability(name, cat, desc, perms)
+                            }
+                        )
+                        EdithNavigationScreen.SKILLS -> SkillsScreen(
+                            skills = skills,
+                            onExecuteSkill = { skill ->
+                                viewModel.createGoalPlan("Execute Skill: ${skill.name}", skill.description)
+                                currentScreen = EdithNavigationScreen.PLANNER
+                            }
+                        )
+                        EdithNavigationScreen.MEMORY -> MemoryScreen(
+                            memoryNodes = memoryNodes,
+                            onAddMemoryNode = { title, type, content, tags ->
+                                viewModel.addMemoryNode(title, type, content, tags)
+                            }
+                        )
+                        EdithNavigationScreen.REPOSITORY -> RepositoryScreen(
+                            contextEngine = viewModel.contextEngine
+                        )
+                        EdithNavigationScreen.EXECUTION -> ExecutionScreen(
+                            logs = executionLogs,
+                            onClearLogs = { viewModel.clearExecutionLogs() }
+                        )
+                        EdithNavigationScreen.MODELS -> ModelsScreen(
+                            models = models,
+                            selectedModel = selectedModel,
+                            onSelectModel = { model -> viewModel.selectModel(model) }
+                        )
+                        EdithNavigationScreen.SETTINGS -> SettingsScreen(
+                            userApiKey = userApiKey,
+                            apiKeyTestResult = apiKeyTestResult,
+                            onSaveApiKey = { key -> viewModel.saveApiKey(key) },
+                            onClearApiKey = { viewModel.clearApiKey() },
+                            onTestApiKey = { key -> viewModel.testApiKey(key) }
+                        )
+                    }
                 }
             }
         }
