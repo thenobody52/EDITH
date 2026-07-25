@@ -51,7 +51,7 @@ jobs:
       - name: Setup Gradle & Cache
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 'current'
+          gradle-version: 'wrapper'
 
       # Step 4: Make gradlew executable
       - name: Grant Execute Permissions
@@ -82,7 +82,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'upload' }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          ./gradlew assembleRelease bundleRelease || gradle assembleRelease bundleRelease
+          ./gradlew assembleRelease bundleRelease
 
       # Step 8: Upload Signed Release APK Artifact
       - name: Upload Release APK

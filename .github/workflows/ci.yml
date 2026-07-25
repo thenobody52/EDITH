@@ -47,11 +47,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      # Step 3: Set up and cache Gradle dependencies for fast incremental builds
+      # Step 3: Set up and cache Gradle dependencies using the project wrapper
       - name: Setup Gradle & Cache
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 'current'
+          gradle-version: 'wrapper'
           cache-overwrite-existing: true
 
       # Step 4: Make gradlew script executable
@@ -67,11 +67,11 @@ jobs:
 
       # Step 6: Run Android Lint to check for syntax, security, and performance issues
       - name: Run Android Lint
-        run: ./gradlew lint || gradle lint
+        run: ./gradlew lint
 
       # Step 7: Run Unit and Robolectric JVM Tests
       - name: Run Unit Tests
-        run: ./gradlew testDebugUnitTest || gradle testDebugUnitTest
+        run: ./gradlew testDebugUnitTest
 
       # Step 8: Upload Lint Report as Artifact
       - name: Upload Lint Report
@@ -115,7 +115,7 @@ jobs:
       - name: Setup Gradle & Cache
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 'current'
+          gradle-version: 'wrapper'
 
       # Step 4: Grant permissions to gradlew
       - name: Grant Execute Permissions
@@ -130,7 +130,7 @@ jobs:
 
       # Step 6: Assemble Debug APK using Gradle
       - name: Build Debug APK
-        run: ./gradlew assembleDebug || gradle assembleDebug
+        run: ./gradlew assembleDebug
 
       # Step 7: Upload Generated Debug APK as a GitHub Actions Artifact
       - name: Upload Debug APK Artifact
