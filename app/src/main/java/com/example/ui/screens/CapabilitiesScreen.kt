@@ -20,7 +20,6 @@ import com.example.data.model.CapabilityCategory
 import com.example.data.model.CapabilityPlugin
 import com.example.data.model.ExecutionPolicy
 import com.example.ui.components.EdithHudCard
-import com.example.ui.theme.*
 
 @Composable
 fun CapabilitiesScreen(
@@ -36,13 +35,13 @@ fun CapabilitiesScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(SlateDarkBackground)
-            .padding(16.dp),
+            .background(MaterialTheme.colorScheme.background)
+            .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Header Card
         item {
-            EdithHudCard(borderColor = SlateBorder) {
+            EdithHudCard(borderColor = MaterialTheme.colorScheme.outline, cornerRadius = 16.dp) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -52,25 +51,29 @@ fun CapabilitiesScreen(
                         Text(
                             text = "Modular Capability Plugins",
                             style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Modular capabilities with strict execution policies and permission isolation.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = 18.sp
                         )
                     }
+                    Spacer(modifier = Modifier.width(12.dp))
                     Button(
                         onClick = { showAddDialog = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = AccentBlue),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.testTag("add_capability_button")
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .height(44.dp)
+                            .testTag("add_capability_button")
                     ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = null, tint = TextPrimary)
+                        Icon(imageVector = Icons.Default.Add, contentDescription = null)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Add Plugin", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Add Plugin", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -80,14 +83,14 @@ fun CapabilitiesScreen(
             Text(
                 text = "Registered Capabilities (${capabilities.size})",
                 style = MaterialTheme.typography.titleSmall,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold
             )
         }
 
         items(capabilities) { cap ->
             EdithHudCard(
-                borderColor = if (cap.isEnabled) AccentBlue.copy(alpha = 0.4f) else SlateBorder,
+                borderColor = if (cap.isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 cornerRadius = 12.dp
             ) {
                 Row(
@@ -100,19 +103,19 @@ fun CapabilitiesScreen(
                             Text(
                                 text = cap.name,
                                 style = MaterialTheme.typography.titleSmall,
-                                color = TextPrimary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold
                             )
                             if (cap.isCustom) {
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Surface(
-                                    color = AccentIndigo.copy(alpha = 0.2f),
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
                                     shape = RoundedCornerShape(4.dp)
                                 ) {
                                     Text(
                                         text = "CUSTOM",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = AccentIndigo,
+                                        color = MaterialTheme.colorScheme.secondary,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold
@@ -124,30 +127,30 @@ fun CapabilitiesScreen(
                         Text(
                             text = cap.description,
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Surface(
-                                color = SlateSurface,
+                                color = MaterialTheme.colorScheme.surfaceVariant,
                                 shape = RoundedCornerShape(4.dp)
                             ) {
                                 Text(
                                     text = "Category: ${cap.category}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = AccentBlue,
+                                    color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     fontSize = 10.sp
                                 )
                             }
                             Surface(
-                                color = SlateSurface,
+                                color = MaterialTheme.colorScheme.surfaceVariant,
                                 shape = RoundedCornerShape(4.dp)
                             ) {
                                 Text(
                                     text = "Policy: ${cap.executionPolicy}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (cap.executionPolicy == ExecutionPolicy.USER_APPROVAL_REQUIRED) StatusWarning else StatusSuccess,
+                                    color = if (cap.executionPolicy == ExecutionPolicy.USER_APPROVAL_REQUIRED) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                     fontSize = 10.sp
                                 )
@@ -155,14 +158,14 @@ fun CapabilitiesScreen(
                         }
                     }
 
+                    Spacer(modifier = Modifier.width(12.dp))
+
                     Switch(
                         checked = cap.isEnabled,
                         onCheckedChange = { enabled -> onToggleCapability(cap.id, enabled) },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = TextPrimary,
-                            checkedTrackColor = AccentBlue,
-                            uncheckedThumbColor = TextSecondary,
-                            uncheckedTrackColor = SlateSurface
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary
                         ),
                         modifier = Modifier.testTag("capability_switch_${cap.id}")
                     )
@@ -174,43 +177,47 @@ fun CapabilitiesScreen(
     if (showAddDialog) {
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
-            containerColor = SlateCard,
+            containerColor = MaterialTheme.colorScheme.surface,
             title = {
-                Text(text = "Create Custom Capability Plugin", color = TextPrimary, fontWeight = FontWeight.Bold)
+                Text(
+                    text = "Create Custom Capability Plugin",
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold
+                )
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         value = nameInput,
                         onValueChange = { nameInput = it },
-                        label = { Text("Plugin Name", color = TextSecondary) },
+                        label = { Text("Plugin Name", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = TextPrimary,
-                            unfocusedTextColor = TextPrimary,
-                            focusedBorderColor = AccentBlue,
-                            unfocusedBorderColor = SlateBorder
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
                         )
                     )
                     OutlinedTextField(
                         value = descInput,
                         onValueChange = { descInput = it },
-                        label = { Text("Description", color = TextSecondary) },
+                        label = { Text("Description", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = TextPrimary,
-                            unfocusedTextColor = TextPrimary,
-                            focusedBorderColor = AccentBlue,
-                            unfocusedBorderColor = SlateBorder
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
                         )
                     )
                     OutlinedTextField(
                         value = permInput,
                         onValueChange = { permInput = it },
-                        label = { Text("Permissions (e.g. NETWORK, FILE)", color = TextSecondary) },
+                        label = { Text("Permissions (e.g. NETWORK, FILE)", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = TextPrimary,
-                            unfocusedTextColor = TextPrimary,
-                            focusedBorderColor = AccentBlue,
-                            unfocusedBorderColor = SlateBorder
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
                         )
                     )
                 }
@@ -226,17 +233,18 @@ fun CapabilitiesScreen(
                             permInput = ""
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentBlue)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Text("Add Plugin", color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Text("Add Plugin", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAddDialog = false }) {
-                    Text("Cancel", color = TextSecondary)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
     }
 }
+
 

@@ -98,10 +98,7 @@ fun EdithAppContent(viewModel: MainViewModel) {
                         systemMetrics = systemMetrics,
                         activePlan = currentPlan,
                         latestLogs = executionLogs,
-                        onNavigateToChat = { currentScreen = EdithNavigationScreen.CHAT },
-                        onNavigateToPlanner = { currentScreen = EdithNavigationScreen.PLANNER },
-                        onNavigateToSkills = { currentScreen = EdithNavigationScreen.SKILLS },
-                        onNavigateToRepo = { currentScreen = EdithNavigationScreen.REPOSITORY }
+                        onNavigateToScreen = { screen -> currentScreen = screen }
                     )
                     EdithNavigationScreen.CHAT -> ChatScreen(
                         messages = chatMessages,

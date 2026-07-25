@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.SkillWorkflow
 import com.example.ui.components.EdithHudCard
-import com.example.ui.theme.*
 
 @Composable
 fun SkillsScreen(
@@ -27,18 +25,18 @@ fun SkillsScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(CyberObsidian)
-            .padding(16.dp),
+            .background(MaterialTheme.colorScheme.background)
+            .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Header
         item {
-            EdithHudCard(borderColor = MatrixGreen) {
+            EdithHudCard(borderColor = MaterialTheme.colorScheme.outline, cornerRadius = 16.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.Psychology,
                         contentDescription = "Skills",
-                        tint = MatrixGreen,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(28.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -46,13 +44,15 @@ fun SkillsScreen(
                         Text(
                             text = "SKILL WORKFLOW MANAGER",
                             style = MaterialTheme.typography.titleMedium,
-                            color = CyberTextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Bold
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "Combines multiple capability plugins into reusable multi-step autonomous workflows.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CyberTextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = 18.sp
                         )
                     }
                 }
@@ -63,15 +63,15 @@ fun SkillsScreen(
             Text(
                 text = "AVAILABLE SKILLS & WORKFLOWS (${skills.size})",
                 style = MaterialTheme.typography.labelMedium,
-                color = ElectricCyan,
+                color = MaterialTheme.colorScheme.primary,
                 letterSpacing = 1.sp
             )
         }
 
         items(skills) { skill ->
             EdithHudCard(
-                borderColor = MatrixGreen.copy(alpha = 0.4f),
-                cornerRadius = 10.dp
+                borderColor = MaterialTheme.colorScheme.outline,
+                cornerRadius = 12.dp
             ) {
                 Column {
                     Row(
@@ -84,20 +84,21 @@ fun SkillsScreen(
                                 Text(
                                     text = skill.name,
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = CyberTextPrimary,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Surface(
-                                    color = MatrixGreen.copy(alpha = 0.2f),
+                                    color = MaterialTheme.colorScheme.tertiaryContainer,
                                     shape = RoundedCornerShape(4.dp)
                                 ) {
                                     Text(
                                         text = skill.category,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MatrixGreen,
+                                        color = MaterialTheme.colorScheme.tertiary,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                        fontSize = 8.sp
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -105,18 +106,21 @@ fun SkillsScreen(
                             Text(
                                 text = skill.description,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = CyberTextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
+                        Spacer(modifier = Modifier.width(12.dp))
+
                         Button(
                             onClick = { onExecuteSkill(skill) },
-                            colors = ButtonDefaults.buttonColors(containerColor = MatrixGreen),
-                            shape = RoundedCornerShape(8.dp)
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.height(40.dp)
                         ) {
-                            Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = CyberObsidian)
+                            Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("RUN", color = CyberObsidian, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("RUN", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -124,11 +128,12 @@ fun SkillsScreen(
                     Text(
                         text = "Required Capabilities: ${skill.requiredCapabilityIds}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = ElectricCyan,
-                        fontSize = 10.sp
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 11.sp
                     )
                 }
             }
         }
     }
 }
+
