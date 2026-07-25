@@ -43,9 +43,16 @@ android {
         }
       }
     }
-    create("debugConfig") {
-      val debugKeystoreFile = file("${rootDir}/debug.keystore")
-      if (debugKeystoreFile.exists()) {
+
+    val debugKeystoreFile = file("${rootDir}/debug.keystore")
+    if (debugKeystoreFile.exists()) {
+      getByName("debug") {
+        storeFile = debugKeystoreFile
+        storePassword = "android"
+        keyAlias = "androiddebugkey"
+        keyPassword = "android"
+      }
+      create("debugConfig") {
         storeFile = debugKeystoreFile
         storePassword = "android"
         keyAlias = "androiddebugkey"
@@ -53,8 +60,6 @@ android {
       }
     }
   }
-
-  val debugKeystoreFile = file("${rootDir}/debug.keystore")
 
   buildTypes {
     release {
@@ -64,7 +69,11 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
-      signingConfig = if (debugKeystoreFile.exists()) signingConfigs.getByName("debugConfig") else signingConfigs.getByName("debug")
+      signingConfig = if (signingConfigs.findByName("debugConfig") != null) {
+        signingConfigs.getByName("debugConfig")
+      } else {
+        signingConfigs.getByName("debug")
+      }
     }
   }
   compileOptions {
