@@ -6,11 +6,14 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.data.model.AiModel
 import com.example.data.model.CapabilityPlugin
+import com.example.data.model.ChatMessageEntity
+import com.example.data.model.ChatSessionEntity
 import com.example.data.model.ExecutionLog
 import com.example.data.model.GoalPlan
 import com.example.data.model.MemoryNode
 import com.example.data.model.PermissionRule
 import com.example.data.model.SkillWorkflow
+import com.example.data.model.TerminalLogEntity
 
 @Database(
     entities = [
@@ -20,9 +23,12 @@ import com.example.data.model.SkillWorkflow
         GoalPlan::class,
         MemoryNode::class,
         ExecutionLog::class,
-        PermissionRule::class
+        PermissionRule::class,
+        ChatSessionEntity::class,
+        ChatMessageEntity::class,
+        TerminalLogEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class EdithDatabase : RoomDatabase() {
@@ -33,6 +39,8 @@ abstract class EdithDatabase : RoomDatabase() {
     abstract fun goalPlanDao(): GoalPlanDao
     abstract fun permissionDao(): PermissionDao
     abstract fun modelDao(): ModelDao
+    abstract fun chatDao(): ChatDao
+    abstract fun terminalDao(): TerminalDao
 
     companion object {
         @Volatile

@@ -10,10 +10,12 @@ import com.example.core.memory.MemoryEngine
 import com.example.core.planner.GoalPlanner
 import com.example.core.router.ModelResponse
 import com.example.core.router.ModelRouter
+import com.example.core.terminal.UbuntuTerminalEngine
 import com.example.data.db.EdithDatabase
 import com.example.data.model.*
 import com.example.data.repository.EdithRepository
 import com.example.data.repository.UserPreferencesRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -56,6 +58,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val memoryEngine = MemoryEngine()
     val contextEngine = ContextEngine()
     val executionEngine = ExecutionEngine()
+    val ubuntuTerminalEngine = UbuntuTerminalEngine()
 
     val userApiKey: StateFlow<String> = userPreferencesRepository.geminiApiKeyFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
@@ -84,11 +87,40 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val permissionRules: StateFlow<List<PermissionRule>> = repository.allPermissionRules
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val chatSessions: StateFlow<List<ChatSessionEntity>> = repository.allChatSessions
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val terminalLogs: StateFlow<List<TerminalLogEntity>> = repository.allTerminalLogs
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val _activeSessionId = MutableStateFlow<String?>(null)
+    val activeSessionId: StateFlow<String?> = _activeSessionId.asStateFlow()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val activeSessionMessages: StateFlow<List<ChatMessage>> = _activeSessionId
+        .flatMapLatest { id ->
+            if (id == null) {
+                flowOf(emptyList())
+            } else {
+                repository.getMessagesForSession(id).map { entities ->
+                    entities.map { entity ->
+                        ChatMessage(
+                            id = entity.id,
+                            sender = entity.sender,
+                            text = entity.text,
+                            modelUsed = entity.modelUsed,
+                            reasoning = entity.reasoning,
+                            capabilityInvoked = entity.capabilityInvoked,
+                            timestamp = entity.timestamp
+                        )
+                    }
+                }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     private val _selectedModel = MutableStateFlow<AiModel?>(null)
     val selectedModel: StateFlow<AiModel?> = _selectedModel.asStateFlow()
-
-    private val _chatMessages = MutableStateFlow<List<ChatMessage>>(emptyList())
-    val chatMessages: StateFlow<List<ChatMessage>> = _chatMessages.asStateFlow()
 
     private val _currentGoalPlan = MutableStateFlow<GoalPlan?>(null)
     val currentGoalPlan: StateFlow<GoalPlan?> = _currentGoalPlan.asStateFlow()
@@ -102,15 +134,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _pendingApprovalAction = MutableStateFlow<SubtaskItem?>(null)
     val pendingApprovalAction: StateFlow<SubtaskItem?> = _pendingApprovalAction.asStateFlow()
 
+    private val _terminalWorkingDir = MutableStateFlow("/home/ubuntu/workspace")
+    val terminalWorkingDir: StateFlow<String> = _terminalWorkingDir.asStateFlow()
+
     init {
         viewModelScope.launch {
             repository.initializeDefaultDataIfNeeded()
-            _chatMessages.value = listOf(
-                ChatMessage(
-                    sender = "EDITH",
-                    text = "Greeting, Commander. EDITH AI OS initialized (FRAZIYM TECH & AI • Founder & CTO: Akik Faraji). All modules connected: Real Gemini API Bridge, Multi-Model Router, Capability Sandbox, Skill Engine, Knowledge Graph, and Permission Vault. How may I assist you today?"
-                )
-            )
+            chatSessions.collect { sessions ->
+                if (_activeSessionId.value == null) {
+                    if (sessions.isNotEmpty()) {
+                        _activeSessionId.value = sessions.first().id
+                    } else {
+                        createNewChatSession("General Assistant Thread")
+                    }
+                }
+            }
         }
 
         viewModelScope.launch {
@@ -150,15 +188,85 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _selectedModel.value = model
     }
 
+    fun createNewChatSession(title: String = "New Conversation"): String {
+        val newSessionId = UUID.randomUUID().toString()
+        val session = ChatSessionEntity(
+            id = newSessionId,
+            title = title,
+            modelUsed = _selectedModel.value?.name ?: "Claude Sonnet 3.5"
+        )
+        viewModelScope.launch {
+            repository.saveChatSession(session)
+            val welcomeMessage = ChatMessageEntity(
+                sessionId = newSessionId,
+                sender = "EDITH",
+                text = "Greetings, Commander. Claude Agent OS initialized. All modules connected: Saved Chat System, Ubuntu Terminal Engine, Multi-Model Router, Capabilities & Memory Graph. How may I assist you today?"
+            )
+            repository.saveChatMessage(welcomeMessage)
+            _activeSessionId.value = newSessionId
+        }
+        return newSessionId
+    }
+
+    fun switchChatSession(sessionId: String) {
+        _activeSessionId.value = sessionId
+    }
+
+    fun deleteChatSession(sessionId: String) {
+        viewModelScope.launch {
+            repository.deleteChatSession(sessionId)
+            if (_activeSessionId.value == sessionId) {
+                val remaining = chatSessions.value.filter { it.id != sessionId }
+                if (remaining.isNotEmpty()) {
+                    _activeSessionId.value = remaining.first().id
+                } else {
+                    createNewChatSession("New Conversation")
+                }
+            }
+        }
+    }
+
     fun sendChatMessage(userText: String, apiKeyOverride: String? = null) {
         if (userText.isBlank()) return
 
-        val userMsg = ChatMessage(sender = "USER", text = userText)
-        _chatMessages.update { it + userMsg }
+        var currentSessionId = _activeSessionId.value
+        if (currentSessionId == null) {
+            currentSessionId = createNewChatSession(userText.take(24))
+        }
+
+        val userMsgEntity = ChatMessageEntity(
+            sessionId = currentSessionId,
+            sender = "USER",
+            text = userText
+        )
 
         viewModelScope.launch {
+            repository.saveChatMessage(userMsgEntity)
+
+            val currentSession = chatSessions.value.find { it.id == currentSessionId }
+            if (currentSession != null && (currentSession.title == "New Conversation" || currentSession.title == "General Assistant Thread")) {
+                repository.updateChatSession(currentSession.copy(
+                    title = userText.take(28),
+                    lastUpdatedAt = System.currentTimeMillis()
+                ))
+            }
+
             val currentModel = _selectedModel.value ?: return@launch
             val taskId = "task_${UUID.randomUUID().toString().take(6)}"
+
+            if (userText.startsWith("$") || userText.contains("run command", ignoreCase = true) || userText.contains("neofetch", ignoreCase = true)) {
+                val commandToRun = if (userText.startsWith("$")) userText.removePrefix("$").trim() else "neofetch"
+                val termRes = ubuntuTerminalEngine.execute(commandToRun)
+                _terminalWorkingDir.value = ubuntuTerminalEngine.currentDirectory
+                
+                val termLog = TerminalLogEntity(
+                    command = commandToRun,
+                    output = if (termRes.stdout.isNotEmpty()) termRes.stdout else termRes.stderr,
+                    exitCode = termRes.exitCode,
+                    directory = ubuntuTerminalEngine.currentDirectory
+                )
+                repository.saveTerminalLog(termLog)
+            }
 
             repository.addExecutionLog(
                 executionEngine.createLog(
@@ -171,7 +279,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
 
             val memoryContext = memoryEngine.buildSystemMemoryContext(memoryNodes.value)
-            val systemPrompt = "You are EDITH AI OS developed by FRAZIYM TECH & AI (Founder & CTO: Akik Faraji). Personal IP of Akik Faraji. Memory context: $memoryContext"
+            val systemPrompt = "You are Claude Agent OS developed by FRAZIYM TECH & AI (Founder & CTO: Akik Faraji). Personal IP of Akik Faraji. Memory context: $memoryContext"
 
             val keyToUse = apiKeyOverride?.ifBlank { null } ?: userApiKey.value
 
@@ -182,14 +290,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 customApiKey = keyToUse
             )
 
-            val edithMsg = ChatMessage(
+            val edithMsgEntity = ChatMessageEntity(
+                sessionId = currentSessionId,
                 sender = "EDITH",
                 text = response.text,
                 modelUsed = response.modelUsed,
                 reasoning = "Tokens: ${response.promptTokens} in / ${response.completionTokens} out | Latency: ${response.latencyMs}ms | Cost: $${String.format("%.5f", response.estimatedCostUSD)}"
             )
 
-            _chatMessages.update { it + edithMsg }
+            repository.saveChatMessage(edithMsgEntity)
 
             repository.addExecutionLog(
                 executionEngine.createLog(
@@ -213,6 +322,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
             }
+        }
+    }
+
+    fun executeTerminalCommand(commandString: String) {
+        if (commandString.isBlank()) return
+        viewModelScope.launch {
+            val result = ubuntuTerminalEngine.execute(commandString)
+            _terminalWorkingDir.value = ubuntuTerminalEngine.currentDirectory
+
+            if (result.stdout == "__CLEAR__") {
+                repository.clearTerminalLogs()
+            } else {
+                val outputText = if (result.stdout.isNotEmpty()) result.stdout else result.stderr
+                val log = TerminalLogEntity(
+                    command = commandString,
+                    output = outputText,
+                    exitCode = result.exitCode,
+                    directory = ubuntuTerminalEngine.currentDirectory
+                )
+                repository.saveTerminalLog(log)
+            }
+        }
+    }
+
+    fun clearTerminalLogs() {
+        viewModelScope.launch {
+            repository.clearTerminalLogs()
         }
     }
 

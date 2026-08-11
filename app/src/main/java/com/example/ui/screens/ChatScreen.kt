@@ -22,27 +22,41 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.AiModel
+import com.example.data.model.ChatSessionEntity
 import com.example.data.viewmodel.ChatMessage
 import com.example.ui.theme.*
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatScreen(
     messages: List<ChatMessage>,
     selectedModel: AiModel?,
-    onSendMessage: (String) -> Unit
+    chatSessions: List<ChatSessionEntity> = emptyList(),
+    activeSessionId: String? = null,
+    onSendMessage: (String) -> Unit,
+    onCreateNewSession: () -> Unit = {},
+    onSwitchSession: (String) -> Unit = {},
+    onDeleteSession: (String) -> Unit = {}
 ) {
     var inputText by remember { mutableStateOf("") }
+    var showSessionsSheet by remember { mutableStateOf(false) }
+
+    val currentSession = chatSessions.find { it.id == activeSessionId }
 
     val quickPrompts = listOf(
+        "Run $ neofetch in Ubuntu terminal",
         "Audit repository architecture",
         "Generate a Room entity",
         "Analyze code complexity",
-        "Explain Claude capabilities",
-        "Test Gemini API bridge"
+        "Explain Claude capabilities"
     )
 
     Column(
@@ -50,7 +64,7 @@ fun ChatScreen(
             .fillMaxSize()
             .background(Color.Transparent)
     ) {
-        // Chat Header Status Pill
+        // Chat Header Status Pill & Session Switcher
         Surface(
             color = GlassSurface,
             modifier = Modifier
@@ -64,7 +78,12 @@ fun ChatScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { showSessionsSheet = true }
+                ) {
                     Box(
                         modifier = Modifier
                             .size(8.dp)
@@ -72,44 +91,77 @@ fun ChatScreen(
                             .background(AccentSuccessGreen)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Real Gemini Bridge • ${selectedModel?.name ?: "Claude Sonnet 3.5"}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = GlassTextPrimary,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = currentSession?.title ?: "Saved Conversations",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = GlassTextPrimary,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = "Switch Session",
+                                tint = GlassTextSecondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        Text(
+                            text = "${chatSessions.size} saved threads • ${selectedModel?.name ?: "Claude Sonnet 3.5"}",
+                            fontSize = 10.sp,
+                            color = GlassTextMuted
+                        )
+                    }
                 }
-                Surface(
-                    color = GlassCard,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.border(1.dp, GlassBorder, RoundedCornerShape(12.dp))
-                ) {
-                    Text(
-                        text = selectedModel?.provider?.name ?: "Active",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = GlassTextSecondary,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium
-                    )
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(
+                        color = GlassCard,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .border(1.dp, GlassBorder, RoundedCornerShape(12.dp))
+                            .clickable { onCreateNewSession() }
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = "New Thread",
+                                tint = GlassTextPrimary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "New Chat",
+                                color = GlassTextPrimary,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
                 }
             }
         }
 
-        // Messages List
+        // Messages Feed
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(vertical = 12.dp)
         ) {
             items(messages) { msg ->
                 val isUser = msg.sender == "USER"
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
-                    verticalAlignment = Alignment.Top
+                    horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
                 ) {
                     if (!isUser) {
                         Image(
@@ -167,14 +219,13 @@ fun ChatScreen(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp
                                 )
-                                if (!isUser && msg.modelUsed != null) {
+                                if (msg.modelUsed != null) {
                                     Surface(
                                         color = GlassCanvasBackground,
                                         shape = RoundedCornerShape(6.dp)
                                     ) {
                                         Text(
                                             text = msg.modelUsed,
-                                            style = MaterialTheme.typography.labelSmall,
                                             color = GlassTextMuted,
                                             fontSize = 9.sp,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -182,7 +233,7 @@ fun ChatScreen(
                                     }
                                 }
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = msg.text,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -190,12 +241,12 @@ fun ChatScreen(
                                 lineHeight = 20.sp
                             )
                             if (!isUser && msg.reasoning != null) {
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 HorizontalDivider(color = GlassBorderSubtle)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
-                                        imageVector = Icons.Default.Psychology,
+                                        imageVector = Icons.Default.CheckCircle,
                                         contentDescription = "Reasoning",
                                         tint = AccentSuccessGreen,
                                         modifier = Modifier.size(14.dp)
@@ -331,7 +382,113 @@ fun ChatScreen(
             }
         }
     }
+
+    // Saved Sessions Bottom Sheet Modal
+    if (showSessionsSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSessionsSheet = false },
+            containerColor = Color(0xFFF8FAFC)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Saved Chat Threads (${chatSessions.size})",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = GlassTextPrimary
+                    )
+
+                    Button(
+                        onClick = {
+                            onCreateNewSession()
+                            showSessionsSheet = false
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = PillButtonDark)
+                    ) {
+                        Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("New Thread", fontSize = 12.sp)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.heightIn(max = 360.dp)
+                ) {
+                    items(chatSessions) { session ->
+                        val isSelected = session.id == activeSessionId
+                        Surface(
+                            color = if (isSelected) Color(0xFFE2E8F0) else Color.White,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(
+                                    1.dp,
+                                    if (isSelected) PillButtonDark else Color(0xFFCBD5E1),
+                                    RoundedCornerShape(14.dp)
+                                )
+                                .clickable {
+                                    onSwitchSession(session.id)
+                                    showSessionsSheet = false
+                                }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(
+                                        imageVector = if (isSelected) Icons.Default.ChatBubble else Icons.Default.ChatBubbleOutline,
+                                        contentDescription = null,
+                                        tint = if (isSelected) PillButtonDark else GlassTextSecondary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column {
+                                        Text(
+                                            text = session.title,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            color = GlassTextPrimary,
+                                            fontSize = 14.sp
+                                        )
+                                        Text(
+                                            text = "${session.modelUsed} • ${SimpleDateFormat("MMM dd, HH:mm", Locale.US).format(Date(session.lastUpdatedAt))}",
+                                            fontSize = 11.sp,
+                                            color = GlassTextMuted
+                                        )
+                                    }
+                                }
+
+                                IconButton(
+                                    onClick = { onDeleteSession(session.id) },
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = "Delete Thread",
+                                        tint = Color(0xFFEF4444),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
-
-
-

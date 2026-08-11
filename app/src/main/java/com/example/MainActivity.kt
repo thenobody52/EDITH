@@ -54,7 +54,11 @@ fun EdithAppContent(viewModel: MainViewModel) {
     val permissionRules by viewModel.permissionRules.collectAsStateWithLifecycle()
 
     val selectedModel by viewModel.selectedModel.collectAsStateWithLifecycle()
-    val chatMessages by viewModel.chatMessages.collectAsStateWithLifecycle()
+    val chatSessions by viewModel.chatSessions.collectAsStateWithLifecycle()
+    val activeSessionId by viewModel.activeSessionId.collectAsStateWithLifecycle()
+    val activeSessionMessages by viewModel.activeSessionMessages.collectAsStateWithLifecycle()
+    val terminalLogs by viewModel.terminalLogs.collectAsStateWithLifecycle()
+    val terminalWorkingDir by viewModel.terminalWorkingDir.collectAsStateWithLifecycle()
     val currentPlan by viewModel.currentGoalPlan.collectAsStateWithLifecycle()
     val isExecutingPlan by viewModel.isExecutingPlan.collectAsStateWithLifecycle()
     val systemMetrics by viewModel.systemMetrics.collectAsStateWithLifecycle()
@@ -121,9 +125,20 @@ fun EdithAppContent(viewModel: MainViewModel) {
                             onNavigateToScreen = { screen -> currentScreen = screen }
                         )
                         EdithNavigationScreen.CHAT -> ChatScreen(
-                            messages = chatMessages,
+                            messages = activeSessionMessages,
                             selectedModel = selectedModel,
-                            onSendMessage = { text -> viewModel.sendChatMessage(text) }
+                            chatSessions = chatSessions,
+                            activeSessionId = activeSessionId,
+                            onSendMessage = { text -> viewModel.sendChatMessage(text) },
+                            onCreateNewSession = { viewModel.createNewChatSession() },
+                            onSwitchSession = { id -> viewModel.switchChatSession(id) },
+                            onDeleteSession = { id -> viewModel.deleteChatSession(id) }
+                        )
+                        EdithNavigationScreen.TERMINAL -> TerminalScreen(
+                            terminalLogs = terminalLogs,
+                            workingDirectory = terminalWorkingDir,
+                            onExecuteCommand = { cmd -> viewModel.executeTerminalCommand(cmd) },
+                            onClearLogs = { viewModel.clearTerminalLogs() }
                         )
                         EdithNavigationScreen.PLANNER -> PlannerScreen(
                             currentPlan = currentPlan,

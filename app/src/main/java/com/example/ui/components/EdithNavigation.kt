@@ -31,6 +31,7 @@ enum class EdithNavigationScreen(
 ) {
     HOME("Home Dashboard", "Tree & Web Overview", Icons.Filled.Dashboard, Icons.Outlined.Dashboard),
     CHAT("Agent Chat", "Direct Gemini & Multi-Model Dialogue", Icons.Filled.Chat, Icons.Outlined.Chat),
+    TERMINAL("Ubuntu Terminal", "Built-in Shell Environment", Icons.Filled.Terminal, Icons.Outlined.Terminal),
     PLANNER("Goal Planner", "Autonomous Strategy Engine", Icons.Filled.AccountTree, Icons.Outlined.AccountTree),
     CAPABILITIES("Capabilities", "Modular Plugin Sandbox", Icons.Filled.Extension, Icons.Outlined.Extension),
     SKILLS("Skills Engine", "Reusable Workflow Automations", Icons.Filled.Psychology, Icons.Outlined.Psychology),
@@ -49,9 +50,9 @@ fun EdithBottomNavigation(
     val primaryTabs = listOf(
         EdithNavigationScreen.HOME,
         EdithNavigationScreen.CHAT,
+        EdithNavigationScreen.TERMINAL,
         EdithNavigationScreen.PLANNER,
-        EdithNavigationScreen.CAPABILITIES,
-        EdithNavigationScreen.SKILLS
+        EdithNavigationScreen.CAPABILITIES
     )
 
     Box(

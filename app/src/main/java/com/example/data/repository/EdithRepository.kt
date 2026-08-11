@@ -18,6 +18,36 @@ class EdithRepository(private val db: EdithDatabase) {
     val allMemoryNodes: Flow<List<MemoryNode>> = db.memoryDao().getAllMemoryNodes()
     val allExecutionLogs: Flow<List<ExecutionLog>> = db.executionDao().getAllExecutionLogs()
     val allPermissionRules: Flow<List<PermissionRule>> = db.permissionDao().getAllPermissionRules()
+    val allChatSessions: Flow<List<ChatSessionEntity>> = db.chatDao().getAllSessions()
+    val allTerminalLogs: Flow<List<TerminalLogEntity>> = db.terminalDao().getAllLogs()
+
+    fun getMessagesForSession(sessionId: String): Flow<List<ChatMessageEntity>> =
+        db.chatDao().getMessagesForSession(sessionId)
+
+    suspend fun saveChatSession(session: ChatSessionEntity) {
+        db.chatDao().insertSession(session)
+    }
+
+    suspend fun updateChatSession(session: ChatSessionEntity) {
+        db.chatDao().updateSession(session)
+    }
+
+    suspend fun deleteChatSession(sessionId: String) {
+        db.chatDao().deleteMessagesForSession(sessionId)
+        db.chatDao().deleteSession(sessionId)
+    }
+
+    suspend fun saveChatMessage(message: ChatMessageEntity) {
+        db.chatDao().insertMessage(message)
+    }
+
+    suspend fun saveTerminalLog(log: TerminalLogEntity) {
+        db.terminalDao().insertLog(log)
+    }
+
+    suspend fun clearTerminalLogs() {
+        db.terminalDao().clearLogs()
+    }
 
     suspend fun initializeDefaultDataIfNeeded() {
         val capabilityManager = CapabilityManager()
