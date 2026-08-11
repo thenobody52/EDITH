@@ -58,7 +58,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val memoryEngine = MemoryEngine()
     val contextEngine = ContextEngine()
     val executionEngine = ExecutionEngine()
-    val ubuntuTerminalEngine = UbuntuTerminalEngine()
+    val ubuntuTerminalEngine = UbuntuTerminalEngine(application.filesDir)
 
     val userApiKey: StateFlow<String> = userPreferencesRepository.geminiApiKeyFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
